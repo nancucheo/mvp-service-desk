@@ -82,3 +82,17 @@ Se registran en `docs/DECISIONS.md` (sección «Supuestos»).
 - **Estilo de la interfaz:** se asumió el estilo de las herramientas ITSM (menú por perfil, tablas densas,
   estados como etiquetas con significado), con los valores de diseño de Carbon v11, que tiene licencia
   Apache 2.0. Los nombres de esas herramientas no aparecen en la interfaz (INV-004 §3).
+- **Opcionales:** se asumió que el problema a resolver es el del contexto: nadie sabe cuántas solicitudes
+  hay abiertas, cuánto demoran ni quién las tiene. Por eso se eligen dos opcionales que atacan directo esas
+  preguntas: el **dashboard de métricas** (cuántas abiertas y cuánto demoran, con acceso a los tickets
+  detrás de cada número) y la **reasignación** (quién tiene cada ticket, porque el responsable cambia con
+  frecuencia). Se descartan los demás:
+
+  | Opcional descartado | Por qué |
+  |---|---|
+  | SLA por prioridad | Hoy el problema es saber cuántas hay y cuánto demoran; fijar metas viene después de medir |
+  | Comentarios en el ticket | El problema no es el historial de la conversación sino quién tiene el ticket; la reasignación aporta más |
+  | Adjuntos | Mismo criterio que los comentarios |
+  | Notificaciones | Cumplen una función posterior («avísame cuando cambie»); hoy falta un paso antes |
+  | Búsqueda y filtros | El acceso desde el dashboard a los tickets cubre la necesidad de ver el detalle |
+  | Categorización automática | Se necesitan datos antes de automatizar: el solicitante ya elige la categoría y hoy no se sabe cuántos tickets se clasifican mal. Hacerlo bien con IA exige además un set de evaluación y un plan de respaldo que no caben en el tiempo del ejercicio |

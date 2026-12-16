@@ -33,7 +33,7 @@ que no falte ninguna.
 
 | ID | Decisión | Estado | Origen | Registrada |
 |---|---|---|---|---|
-| [ADR-001](decisions/0001-opcionales-dashboard-y-reasignacion.md) | Los opcionales son el dashboard de métricas y la reasignación; se descartan los otros seis y la prioridad | Aceptada | MVP01 v1 · D-01 a D-06, D-09 | 2026-12-16 19:14 |
+| [ADR-001](decisions/0001-opcionales-dashboard-y-reasignacion.md) | Los opcionales son el dashboard de métricas y la reasignación; se descartan los otros seis y la prioridad | Aceptada | MVP01 v1 · D-01, D-02, D-03, D-04, D-05, D-06, D-09 | 2026-12-16 19:14 |
 | [ADR-002](decisions/0002-autenticacion-simulada-y-dos-perfiles.md) | La autenticación es simulada con «Entrar como» y hay dos perfiles: solicitante y agente | Aceptada | MVP01 v1 · D-08, D-12 | 2026-12-16 19:14 |
 | [ADR-003](decisions/0003-maquina-de-estados-del-ticket.md) | Máquina de estados del ticket: cinco estados, un solo workflow, responsable separado del estado | Aceptada | MVP01 v1 · D-13, D-14, D-15 | 2026-12-16 19:14 |
 | [ADR-004](decisions/0004-trazabilidad-con-eventos-inmutables.md) | La trazabilidad es un evento inmutable por acción, y el solicitante ve el historial de su ticket | Aceptada | MVP01 v1 · D-16 | 2026-12-16 19:14 |
@@ -93,6 +93,15 @@ Lo que el enunciado no dice y se decidió suponer.
 
 | ID | Supuesto | Por qué | Origen |
 |---|---|---|---|
+| S-01 | La aplicación es web y pensada para escritorio | El enunciado no define el soporte; el uso es en oficina | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf) |
+| S-02 | El stack es el del starter: FastAPI y React + TypeScript en un Worker de Cloudflare con D1 | Ya está decidido y probado como trabajo previo | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); ADR-ST-007 |
+| S-03 | Es una mesa de ayuda interna de TI con prácticas ITIL; la v1 cubre incidentes y solicitudes de servicio, no problemas ni cambios | «Gestión de solicitudes de soporte» de una organización; problemas y cambios son procesos internos del equipo | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); INV-001 §2 y §4 |
+| S-04 | El solicitante elige una categoría en su lenguaje, el tipo ITIL se deriva de ella y cada categoría precarga una descripción por defecto; catálogo inicial de 7 categorías | Así lo hacen las herramientas ITSM revisadas; lo que cambia por categoría son guías, no campos | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); INV-001 §2 a §4 |
+| S-05 | La descripción del ticket trae lo necesario para resolverlo | Por eso no hay estado de espera por información del solicitante | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf) |
+| S-06 | «Agente» es una persona con rol de agente de soporte, no un agente de IA | El enunciado le da un perfil con vista propia | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf) |
+| S-07 | La v1 se diseña para 1.100 tickets/mes; 50.000/mes es el escenario de escala | Techo de lo que generan unas 800 personas según benchmarks | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); INV-002 §0 y §4 |
+| S-08 | La interfaz sigue los patrones de las herramientas ITSM con los valores de Carbon v11 (Apache 2.0) | No inventar estilo y poder usarlo en un repo público | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); INV-004 §3 |
+| S-09 | Los opcionales son el dashboard de métricas y la reasignación; se descartan los otros seis | Atacan directo las tres preguntas del contexto | [Supuestos de JP](ejercicio_tecnico.md#supuestos-de-jp-para-el-mvp-agregados-no-son-parte-del-pdf); ADR-001 |
 
 ## Investigaciones
 
@@ -129,3 +138,4 @@ modifica: si una decisión del producto choca con una, se detiene y se discute (
 | [ADR-ST-015](decisions/starter/0015-healthchecks-livez-y-readyz.md) | La API expone `/api/livez` y `/api/readyz` en formato `application/health+json`, y el front se verifica con un smoke E2E | Aceptada | Arquitectura |
 | [ADR-ST-016](decisions/starter/0016-tanstack-query-para-los-datos-del-front.md) | El front maneja los datos de la API con TanStack Query | Aceptada | Arquitectura |
 | [ADR-ST-017](decisions/starter/0017-starter-skills-tools-y-producto.md) | El trabajo se reparte en tres repos: este starter, `skills-tools` y el producto; las reglas se combinan en capas y las skills de producto se instalan fijadas a un tag | Aceptada | Proceso |
+| 19:23–19:27 | 3.1 (revisión) y 3.2–3.3: verificar que las 23 decisiones estén en `DECISIONS.md` (se explicitó el rango D-01 a D-06), supuestos S-01 a S-09 y convenciones de dominio en `20-producto.md` | Claude Opus 5.5 | Delegado: Claude escribió y regeneró las reglas; JP revisó | Aprobó el plan | — | [Pendiente] |

@@ -44,5 +44,15 @@ detente y avisa.
 
 ## Convenciones de dominio
 
-Se agregan a medida que los ADR las fijen (por ejemplo, dónde vive la función de permisos). Todavía
-ninguna.
+Se agregan a medida que los ADR las fijen.
+
+- **Nombres:** usa los del glosario del MVP vigente: estados Abierto, En progreso, Esperando
+  confirmación, Cerrado y Cancelado; acciones Crear, Tomar, Soltar, Reasignar, Resolver, Confirmar,
+  Rechazar y Cancelar (ADR-003).
+- **Transiciones y permisos:** se validan en el backend, en un solo lugar del dominio del ticket; la
+  interfaz solo muestra las acciones permitidas (ADR-003).
+- **Acción y evento juntos:** toda acción guarda el cambio del ticket y su evento en la misma operación;
+  los eventos no se modifican ni se borran (ADR-004).
+- **Quién ve qué:** el solicitante solo ve sus tickets y su historial; el dashboard es solo del perfil
+  agente (ADR-002, ADR-004). Cada regla suma su fila a la matriz de permisos.
+- **Métricas:** se calculan desde los eventos, no desde columnas del ticket (ADR-005).

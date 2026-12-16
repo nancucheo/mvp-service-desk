@@ -1,7 +1,7 @@
 [project]
-name = "mvp-starter-api"
+name = "mvp-service-desk-api"
 version = "0.1.0"
-description = "API del MVP Starter: FastAPI en Python Workers (ADR-ST-007)"
+description = "API del Service Desk: FastAPI en Python Workers (ADR-ST-007)"
 requires-python = ">=3.12"
 # Lo que va en [project].dependencies se empaqueta en el Worker (Pyodide). Solo Python puro o incluido en Pyodide.
 dependencies = ["fastapi"]

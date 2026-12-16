@@ -8,7 +8,7 @@ export default function App() {
 
   return (
     <main style={{ padding: 24 }}>
-      <h1>MVP Starter</h1>
+      <h1>Service Desk</h1>
       <p data-testid="estado-api">API: {estado}</p>
     </main>
   )

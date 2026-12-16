@@ -1,5 +1,5 @@
 # Desarrollo local (ADR-ST-008). Uso: make up
-name: mvp-starter
+name: mvp-service-desk
 
 x-worker: &worker
   build: ./api
@@ -25,7 +25,7 @@ services:
 
   migrate:
     <<: *worker
-    command: uv run pywrangler d1 migrations apply mvp-starter --local --persist-to /state
+    command: uv run pywrangler d1 migrations apply mvp-service-desk --local --persist-to /state
 
   api:
     <<: *worker
@@ -55,7 +55,7 @@ services:
       - /repo/api/node_modules
       - d1-e2e:/state
     command: >-
-      sh -c "uv run pywrangler d1 migrations apply mvp-starter --local --persist-to /state &&
+      sh -c "uv run pywrangler d1 migrations apply mvp-service-desk --local --persist-to /state &&
       uv run pywrangler dev --ip 0.0.0.0 --port 8787 --persist-to /state
       --var RELOJ_FIJO:${RELOJ_FIJO:-2026-12-01T12:00:00Z}"
     healthcheck:

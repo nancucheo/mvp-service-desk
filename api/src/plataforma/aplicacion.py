@@ -10,7 +10,7 @@ from plataforma.seguridad import instalar_encabezados
 def crear_base() -> FastAPI:
     """Arma la app sin rutas de negocio; `principal/` le agrega las de cada módulo."""
     app = FastAPI(
-        title="MVP Starter",
+        title="Service Desk",
         version="0.1.0",
         # /openapi.json lo atiende el front en modo SPA: el contrato vive bajo /api.
         openapi_url="/api/openapi.json",

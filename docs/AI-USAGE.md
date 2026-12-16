@@ -42,4 +42,8 @@ Las filas y los puntos que redacta la IA son propuestas hasta que JP los confirm
 | 10:55–11:10 | 0.4 `.dev.vars`, `npm ci`, `make up`, `make lint test acceptance` en verde (13 pruebas, 3 de aceptación y 1 omitida: la matriz espera la sesión) y commit del renombrado | Docker, make; guía de Claude Opus 5.5 | Manual (JP), asistido | Todo el paso | — | `dd2d999` |
 | 11:10–16:20 | **Pausa:** se agotó la ventana de tokens de Claude | — | — | — | — | — |
 | 16:20–16:26 | 0.4 (cierre) Revisión del log, formato de `wrangler.jsonc` y registro | Claude Opus 5.5 | Asistido | Pidió el commit `style` | — | `41f0fc6`, `2a33752` |
-| 16:27–<fin> | 0.5 Tag `v1.0.0` del starter (sobre `df03e1f`) y README con el punto de partida | GitHub; Claude Opus 5.5 | Asistido: Claude redactó el README, JP lo revisó | Creó el tag; revisó el README | — | este commit |
+| 16:27–16:36 | 0.5 Tag `v1.0.0` del starter (sobre `df03e1f`) y README con el punto de partida | GitHub; Claude Opus 5.5 | Asistido: Claude redactó el README, JP lo revisó | Creó el tag; revisó el README; pidió quitar del README las referencias a archivos y pasos que no existen | — | `481a29e` |
+| 16:36–16:50 | **Pausa:** comida | — | — | — | — | — |
+| 16:50–17:00 | 1.1 Declarar `skills-tools@v1.0.0` en `rulesync.jsonc` | Claude Opus 5.5 | Asistido | Edición a mano; apagó el formateo al guardar del editor para JSON | — | este commit |
+| 17:00–17:03 | 1.2 `skills:install` (3 skills de `skills-tools@v1.0.0`, `f94924d`), `skills:generate` y `skills:check` en verde | rulesync; Claude Opus 5.5 | Asistido | Corrió los comandos | — | este commit |
+| 17:04– | 1.3 Commit con `rulesync.lock` y primer PR con la skill `open-pr` | Claude Opus 5.5 | Delegado: el agente verifica y redacta el PR con `open-pr` | Eligió que el agente llevara el PR; [Pendiente] | — | este commit |

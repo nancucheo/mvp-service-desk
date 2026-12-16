@@ -38,6 +38,8 @@ que no falte ninguna.
 | [ADR-003](decisions/0003-maquina-de-estados-del-ticket.md) | Máquina de estados del ticket: cinco estados, un solo workflow, responsable separado del estado | Aceptada | MVP01 v1 · D-13, D-14, D-15 | 2026-12-16 19:14 |
 | [ADR-004](decisions/0004-trazabilidad-con-eventos-inmutables.md) | La trazabilidad es un evento inmutable por acción, y el solicitante ve el historial de su ticket | Aceptada | MVP01 v1 · D-16 | 2026-12-16 19:14 |
 | [ADR-005](decisions/0005-metricas-del-dashboard.md) | El dashboard cuenta abiertas, tomadas y sin tomar, y mide la demora desde la creación hasta la confirmación | Aceptada | MVP01 v1 · D-17, D-20, D-21 | 2026-12-16 19:14 |
+| [ADR-006](decisions/0006-sesion-simulada-con-cookie.md) | La sesión simulada es una cookie `HttpOnly` con el id del usuario de ejemplo | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisión 1 | 2026-12-16 19:55 |
+| [ADR-007](decisions/0007-modelo-de-datos-ticket-y-eventos.md) | El modelo de datos son cuatro tablas `STRICT` con restricciones: `usuario`, `categoria`, `ticket` y `evento_ticket` | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisiones 2, 3 y 9 | 2026-12-16 19:55 |
 | [ADR-008](decisions/0008-nomenclatura-en-espanol-y-nulos-en-todas-las-capas.md) | Los identificadores van en español con una sola convención en todas las capas, y la API trata igual `null` y ausente y nunca acepta textos vacíos | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisión 8 | 2026-12-16 19:53 |
 
 ### Decisiones no registradas
@@ -58,7 +60,16 @@ que no falte ninguna.
 
 ### Modelo de datos y por qué
 
-[Pendiente]
+Cuatro tablas: **`usuario`** (los usuarios de ejemplo con su perfil), **`categoria`** (el catálogo de
+siete categorías con su tipo ITIL y su plantilla), **`ticket`** (el estado actual: categoría, estado,
+solicitante y responsable) y **`evento_ticket`** (un registro inmutable por acción: quién, cuándo, qué
+acción, estado y responsable antes y después, nota o motivo). El ticket guarda su estado actual para que
+la cola y los conteos sean una consulta indexada; el historial y la demora salen de los eventos. Las
+tablas son `STRICT` y cada regla que se puede expresar en la base (largos, estados, responsable
+obligatorio en curso, eventos que no se modifican) está también ahí, además del dominio. Detalle:
+[ADR-007](decisions/0007-modelo-de-datos-ticket-y-eventos.md). Nombres, nulos y vacíos:
+[ADR-008](decisions/0008-nomenclatura-en-espanol-y-nulos-en-todas-las-capas.md). Sesión simulada:
+[ADR-006](decisions/0006-sesion-simulada-con-cookie.md).
 
 ### Máquina de estados del ticket y por qué esos estados
 

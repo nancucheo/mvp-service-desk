@@ -1,7 +1,8 @@
 # Service Desk
 
 Primera versión de un sistema de tickets para una organización de unas 800 personas que hoy gestiona sus
-solicitudes de soporte por correo y planillas. Es la respuesta a un ejercicio técnico.
+solicitudes de soporte por correo y planillas. Es la respuesta a un ejercicio técnico; el enunciado está
+en [docs/ejercicio_tecnico.md](docs/ejercicio_tecnico.md).
 
 Se construyó con agentes de IA. Qué se delegó, dónde intervino JP y qué salidas se rechazaron está en
 [docs/AI-USAGE.md](docs/AI-USAGE.md). Las decisiones, en [docs/DECISIONS.md](docs/DECISIONS.md).

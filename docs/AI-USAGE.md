@@ -35,3 +35,10 @@ Las filas y los puntos que redacta la IA son propuestas hasta que JP los confirm
 
 | Hora | Tarea | Herramienta y modelo | Delegado / asistido | Dónde intervino JP | Qué rechazó y por qué | Commit |
 |---|---|---|---|---|---|---|
+| 10:28 | 0.2 Crear `mvp-service-desk` desde la plantilla y clonarlo; CI y Seguridad en verde | GitHub | Manual (JP) | Todo el paso | — | `cbd3712` |
+| 10:30 | 0.1 Inicio del reloj | — | Manual (JP) | — | — | — |
+| 10:31 | 0.4 (parte) `make renombrar NOMBRE=mvp-service-desk TITULO="Service Desk"` | Makefile del starter | Manual (JP) | Todo el paso | — | `dd2d999` |
+| 10:36–10:54 | 0.3 GitHub (ruleset `proteccion-main` con solo rebase, CodeQL, secret scanning y push protection) y Cloudflare (D1, token, environment `production`) | GitHub, Cloudflare; guía de Claude Opus 5.5 | Manual (JP), asistido | Todo el paso | — | `dd2d999` (`database_id`) |
+| 10:55–11:10 | 0.4 `.dev.vars`, `npm ci`, `make up`, `make lint test acceptance` en verde (13 pruebas, 3 de aceptación y 1 omitida: la matriz espera la sesión) y commit del renombrado | Docker, make; guía de Claude Opus 5.5 | Manual (JP), asistido | Todo el paso | — | `dd2d999` |
+| 11:10–16:20 | **Pausa:** se agotó la ventana de tokens de Claude | — | — | — | — | — |
+| 16:20– | 0.4 (cierre) Revisión del log, formato de `wrangler.jsonc` y registro | Claude Opus 5.5 | Asistido | Pidió el commit `style` | — | [Pendiente] |

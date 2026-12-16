@@ -19,15 +19,24 @@ Hay dos tipos de decisiones:
 | `ADR-NNN` | El producto | [`decisions/`](decisions/) |
 | `ADR-ST-NNN` | El starter del que parte el proyecto (`mvp-starter-python`): proceso, herramientas, stack y arnés | [`decisions/starter/`](decisions/starter/) |
 
-<!-- PRODUCTO: al crear un producto desde el starter, esta parte se completa con sus decisiones. Incluye
-«Cómo se tomaron estas decisiones», las secciones que pida el proyecto (por ejemplo, un enunciado),
-los supuestos S-NN, las investigaciones INV-NNN y los pendientes. -->
-
 ## Decisiones del producto
 
-Este proyecto todavía no registra decisiones de producto.
+### Cómo se tomaron estas decisiones
 
-| ID | Decisión | Estado | Origen |
+Las decisiones del producto se toman con JP al definir el MVP (`docs/mvps/`, skill `mvp-lean-inception`).
+Cuando algo afecta a más de una feature, fija una regla o descarta parte del alcance, se anota en la
+sección «Decisiones para registrar» del MVP, con las alternativas que se discutieron y por qué se
+descartaron. Al cerrar cada versión, la skill `decisions-record` propone cuáles pasan a `ADR-NNN` y JP
+confirma. Cada ADR cita su origen (`MVP<NN> v<N> · D-NN`) y la hora en que se registró; las que no pasan a
+ADR quedan en «Decisiones no registradas», con su razón. Antes de escribir specs, `mvp-to-specs` comprueba
+que no falte ninguna.
+
+| ID | Decisión | Estado | Origen | Registrada |
+|---|---|---|---|---|
+
+### Decisiones no registradas
+
+| Origen | Decisión | Por qué no pasa a ADR | Registrada |
 |---|---|---|---|
 
 ## Decisiones del starter

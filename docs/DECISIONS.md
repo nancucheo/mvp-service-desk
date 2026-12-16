@@ -70,10 +70,14 @@ Lo que el enunciado no dice y se decidió suponer.
 
 ## Investigaciones
 
-Hallazgos que informan decisiones; no son decisiones (plantilla en `docs/research/plantilla-inv.md`).
+Hallazgos que informan decisiones; no son decisiones (plantilla en `docs/research/plantilla-inv.md`). INV-001 a INV-004 son trabajo previo, hechas antes del reloj.
 
 | ID | Pregunta | Informa a |
 |---|---|---|
+| [INV-001](research/INV-001-benchmark-itsm-estados-campos-categorias.md) | ¿Qué estados, categorías y campos usan las herramientas ITSM de referencia, y qué mínimo aplica a una v1? | Estados, categorías y campos del ticket |
+| [INV-002](research/INV-002-volumen-y-peaks.md) | ¿Qué carga tendrá la v1 y qué significa en números el escenario de 50.000 tickets/mes? | Supuestos de volumen; escala |
+| [INV-003](research/INV-003-maquina-de-estados-como-aplicarla.md) | ¿Cómo se lleva a la práctica una máquina de estados (validaciones, eventos, métricas)? | Máquina de estados; trazabilidad |
+| [INV-004](research/INV-004-seleccion-design-system.md) | ¿De qué sistema de diseño se toman el estilo y los patrones, con licencia compatible con un repo público? | Estilo de la interfaz |
 
 ## Decisiones del starter
 

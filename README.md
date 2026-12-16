@@ -16,6 +16,7 @@ parte de ellos sin modificarlos:
 |---|---|---|
 | [mvp-starter-python](https://github.com/nancucheo/mvp-starter-python) | `v1.0.0` (`df03e1f`) | El arnés, sin producto: FastAPI en Python Workers y React + TypeScript en un solo Worker de Cloudflare con D1; desarrollo en Docker; CI con calidad y seguridad; OpenSpec; reglas, permisos, hooks y MCP para agentes con rulesync; las skills `dev-backend-python`, `dev-frontend-react` y `open-pr`; y sus decisiones `ADR-ST-001` a `ADR-ST-017` |
 | [skills-tools](https://github.com/nancucheo/skills-tools) | `v1.0.0` (`f94924d`) | Las skills del método: `mvp-lean-inception` (MVP), `mvp-prototype` (prototipo) y `mvp-to-specs` (del MVP a un change de OpenSpec por ola) |
+| Proyecto de ensayo anterior (privado) | 14-dic-2026 | Las investigaciones `INV-001` a `INV-004` de `docs/research/`, con su fecha original. Sus decisiones no se traen: el MVP y los ADR se rehacen aquí |
 
 Se hace con el reloj en marcha todo lo que el starter no trae: el MVP, el prototipo, las decisiones de
 producto (`ADR-NNN`), las specs, la sesión, el estilo de la interfaz y todo el código del producto. En

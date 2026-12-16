@@ -1,5 +1,5 @@
 {
-  "name": "mvp-starter",
+  "name": "mvp-service-desk",
   "private": true,
   "description": "Starter para MVP: Python (FastAPI) y React + TypeScript en un Worker de Cloudflare",
   "engines": {

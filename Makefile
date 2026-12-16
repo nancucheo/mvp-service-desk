@@ -23,7 +23,7 @@ format: ## Aplica ruff format y las correcciones automáticas de ruff
 
 reset-db: ## Borra la base local y vuelve a migrar
 	$(COMPOSE) rm -sf api migrate
-	docker volume rm -f mvp-starter_d1-state
+	docker volume rm -f mvp-service-desk_d1-state
 	$(COMPOSE) run --rm migrate
 
 build: ## Build del front en web/dist
@@ -31,11 +31,11 @@ build: ## Build del front en web/dist
 
 deploy: build ## Migraciones remotas y deploy; requiere CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID
 	$(COMPOSE) run --rm --no-deps -e CLOUDFLARE_API_TOKEN -e CLOUDFLARE_ACCOUNT_ID api sh -c \
-		"uv run pywrangler d1 migrations apply mvp-starter --remote && uv run pywrangler deploy"
+		"uv run pywrangler d1 migrations apply mvp-service-desk --remote && uv run pywrangler deploy"
 
 acceptance: ## Aceptación y E2E contra app, con base nueva. Filtro: make acceptance MARCAS=change-x
 	$(COMPOSE) --profile e2e rm -sf app
-	docker volume rm -f mvp-starter_d1-e2e
+	docker volume rm -f mvp-service-desk_d1-e2e
 	$(COMPOSE) --profile e2e run --rm e2e uv run pytest $(if $(MARCAS),-m "$(MARCAS)")
 
 seguridad: ## Schemathesis y ZAP contra app, desde docs/openapi.json (ADR-ST-011)

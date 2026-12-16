@@ -1001,7 +1001,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mvp-starter-api"
+name = "mvp-service-desk-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

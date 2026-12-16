@@ -1,5 +1,5 @@
 [project]
-name = "mvp-starter-pruebas"
+name = "mvp-service-desk-pruebas"
 version = "0.1.0"
 description = "Pruebas de aceptación, E2E y seguridad contra el servicio app (ADR-ST-011)"
 requires-python = ">=3.12"

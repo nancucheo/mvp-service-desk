@@ -33,11 +33,25 @@ que no falte ninguna.
 
 | ID | Decisión | Estado | Origen | Registrada |
 |---|---|---|---|---|
+| [ADR-001](decisions/0001-opcionales-dashboard-y-reasignacion.md) | Los opcionales son el dashboard de métricas y la reasignación; se descartan los otros seis y la prioridad | Aceptada | MVP01 v1 · D-01 a D-06, D-09 | 2026-12-16 19:14 |
+| [ADR-002](decisions/0002-autenticacion-simulada-y-dos-perfiles.md) | La autenticación es simulada con «Entrar como» y hay dos perfiles: solicitante y agente | Aceptada | MVP01 v1 · D-08, D-12 | 2026-12-16 19:14 |
+| [ADR-003](decisions/0003-maquina-de-estados-del-ticket.md) | Máquina de estados del ticket: cinco estados, un solo workflow, responsable separado del estado | Aceptada | MVP01 v1 · D-13, D-14, D-15 | 2026-12-16 19:14 |
+| [ADR-004](decisions/0004-trazabilidad-con-eventos-inmutables.md) | La trazabilidad es un evento inmutable por acción, y el solicitante ve el historial de su ticket | Aceptada | MVP01 v1 · D-16 | 2026-12-16 19:14 |
+| [ADR-005](decisions/0005-metricas-del-dashboard.md) | El dashboard cuenta abiertas, tomadas y sin tomar, y mide la demora desde la creación hasta la confirmación | Aceptada | MVP01 v1 · D-17, D-20, D-21 | 2026-12-16 19:14 |
 
 ### Decisiones no registradas
 
 | Origen | Decisión | Por qué no pasa a ADR | Registrada |
 |---|---|---|---|
+| MVP01 v1 · D-07 | Tercer perfil de jefatura de soporte | Reemplazada por D-12 (ADR-002) | 2026-12-16 19:14 |
+| MVP01 v1 · D-10 | La adopción (tickets en el Service Desk frente a correo y planilla) es una métrica del canvas MVP, contada fuera del producto | Vive en el MVP y en las specs; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · D-11 | Reasignan el agente (sus tickets) y la jefatura (cualquiera) | Reemplazada por D-13 (ADR-003) | 2026-12-16 19:14 |
+| MVP01 v1 · D-18 | La cola muestra todos los tickets, ordenada por estado y antigüedad, con el responsable a la vista; sin búsqueda ni filtros | Vive en el MVP y en las specs; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · D-19 | Se descarta «Mis tickets asignados» del agente: la cola con el responsable lo cubre | Vive en el MVP y en las specs; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · D-22 | Todo el producto (olas 1 a 6) es el MVP; las olas fijan el orden de construcción; lo que no alcance se corta por olas completas y queda como deuda | Vive en el MVP y en las specs; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · D-23 | Plan de recorte: con la mitad del tiempo sale F-14 «Ir a los tickets» | Vive en el MVP y en las specs; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · C-01 | F-01 «Entrar como» y F-02 «Crear» van en la misma ola 1 aunque F-02 depende de F-01: es una excepción declarada a la regla 6 del secuenciador | Contradicción del secuenciador que JP resolvió como excepción declarada; no cambia reglas transversales | 2026-12-16 19:14 |
+| MVP01 v1 · C-02 | D-23 es un plan de contingencia, no un corte dentro de una ola: no contradice el corte por olas completas de D-22 | Contradicción del secuenciador que JP aclaró; no cambia reglas transversales | 2026-12-16 19:14 |
 
 ## Lo que pide el enunciado
 
@@ -47,11 +61,23 @@ que no falte ninguna.
 
 ### Máquina de estados del ticket y por qué esos estados
 
-[Pendiente]
+Cinco estados en un solo workflow para incidentes y solicitudes: **Abierto**, **En progreso**,
+**Esperando confirmación**, **Cerrado** y **Cancelado** (los dos últimos, finales). Es el patrón común de
+las herramientas ITSM revisadas (abierto → resuelto → confirmado → cerrado, más cancelado; INV-001 §1).
+La confirmación del solicitante existe porque, sin ella, «resuelto» lo declara solo el agente, y sin
+comentarios rechazar es el único canal de vuelta del solicitante. El responsable es una dimensión aparte
+del estado. Quedan fuera los estados de espera, «Nuevo», «Asignado» y «Reabierto», cada uno con su razón.
+Detalle, transiciones y quién ejecuta cada acción: [ADR-003](decisions/0003-maquina-de-estados-del-ticket.md).
+La trazabilidad de cada transición: [ADR-004](decisions/0004-trazabilidad-con-eventos-inmutables.md).
 
 ### Alcance opcional: qué se eligió, qué se dejó fuera y con qué criterio
 
-[Pendiente]
+Criterio: el problema del contexto es que nadie sabe cuántas solicitudes hay abiertas, cuánto demoran ni
+quién las tiene. Se eligen los dos opcionales que atacan directo esas preguntas: el **dashboard de
+métricas** y la **reasignación**. Se descartan SLA por prioridad, comentarios, adjuntos, notificaciones,
+búsqueda y filtros, y categorización automática, cada uno con su razón; también queda fuera la prioridad
+del ticket. Detalle: [ADR-001](decisions/0001-opcionales-dashboard-y-reasignacion.md). Qué mide el
+dashboard: [ADR-005](decisions/0005-metricas-del-dashboard.md).
 
 ### Escala: qué se rompería o rediseñaría con 50.000 tickets/mes y 5 áreas de soporte
 

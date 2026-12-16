@@ -99,3 +99,45 @@ un producto.
 - Fechas de la API en ISO 8601, UTC con `Z` (ADR-ST-014). Healthchecks: `/api/livez` y `/api/readyz`
   (ADR-ST-015). Datos del front con TanStack Query (ADR-ST-016).
 - import-linter (`make lint`) y oxlint verifican estos límites; no agregues excepciones para que pasen.
+
+# Reglas del producto: Service Desk
+
+Primera versión de un sistema de tickets para una organización de unas 800 personas que hoy gestiona sus
+solicitudes de soporte por correo y planillas. El enunciado está en `docs/ejercicio_tecnico.md`: es la
+entrada del MVP y no se modifica.
+
+## Lo que fija el enunciado
+
+- **Alcance mínimo:** un solicitante crea un ticket (título, descripción, categoría); un agente ve la cola,
+  toma un ticket y cambia su estado; se sabe qué pasó con cada ticket y cuándo; hay al menos dos perfiles
+  con vistas distintas (solicitante y agente).
+- **Alcance opcional:** a lo más dos. Cada opcional que se descarta se explica en `docs/DECISIONS.md`.
+- La autenticación puede ser simulada y el despliegue es opcional. No se evalúa el diseño visual: la
+  interfaz tiene que ser funcional y clara.
+- El tiempo es acotado: si algo no cabe, se deja fuera y se explica. No propongas trabajo que no salga del
+  MVP vigente.
+
+## Fuentes de verdad
+
+Además de las del starter, el enunciado manda en alcance y entregables. Si el MVP o un ADR lo contradice,
+detente y avisa.
+
+## Decisiones del producto
+
+- Se toman en el MVP y se registran con la skill `decisions-record`: cada una termina en
+  `docs/DECISIONS.md` como `ADR-NNN` o como «no registrada», con su razón.
+- `docs/DECISIONS.md` responde, en sus secciones, lo que pide el enunciado: modelo de datos, máquina de
+  estados, opcionales descartados, escala y deuda técnica. Cuando un ADR decide algo de esos temas,
+  enlázalo desde su sección.
+- Los supuestos (`S-NN`) van en `docs/DECISIONS.md`: lo que el enunciado no dice y se decidió suponer.
+- Los `ADR-ST-NNN` no se tocan. Si una decisión del producto choca con uno, detente y avisa.
+
+## Marca
+
+- Si la interfaz, los datos de ejemplo o los textos necesitan el nombre de una organización, usa
+  **CoFake**.
+
+## Convenciones de dominio
+
+Se agregan a medida que los ADR las fijen (por ejemplo, dónde vive la función de permisos). Todavía
+ninguna.

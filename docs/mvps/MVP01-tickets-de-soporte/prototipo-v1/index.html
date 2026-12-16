@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototipo v1 · MVP01 Tickets de soporte — Service Desk CoFake</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --surface: #ffffff;
+      --surface-hover: #e8e8e8;
+      --border-subtle: #c6c6c6;
+      --border-strong: #8d8d8d;
+      --text-primary: #161616;
+      --text-secondary: #525252;
+      --text-helper: #6f6f6f;
+      --text-on-color: #ffffff;
+      --interactive: #0f62fe;
+      --interactive-hover: #0050e6;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 24px;
+      --sp-6: 32px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      background: var(--bg);
+    }
+
+    .topbar {
+      background: #161616;
+      color: var(--text-on-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: 0 var(--sp-4);
+      min-height: 48px;
+    }
+
+    .brand { font-weight: 600; font-size: 14px; }
+    .badge-demo { font-size: 12px; background: #393939; color: #f4f4f4; padding: 2px 8px; border-radius: 2px; }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    }
+
+    h1 { font-size: 28px; line-height: 36px; font-weight: 400; margin: 0 0 var(--sp-2) 0; }
+    h2 { font-size: 16px; line-height: 22px; font-weight: 600; margin: 0 0 var(--sp-3) 0; }
+    p { margin: 0 0 var(--sp-3) 0; }
+    .helper { color: var(--text-helper); font-size: 13px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-4);
+      margin-bottom: var(--sp-4);
+    }
+
+    .journey-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--sp-4);
+    }
+
+    .journey-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    .tag-perfil {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+      margin-bottom: var(--sp-2);
+    }
+
+    .perfil-agente { background: #d0e2ff; color: #0043ce; }
+    .perfil-solicitante { background: #e0e0e0; color: #161616; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--sp-4);
+      background: var(--interactive);
+      color: var(--text-on-color);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-primary:hover { background: var(--interactive-hover); }
+
+    :focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="brand">Service Desk · CoFake</span>
+      <span class="badge-demo">Prototipo v1 · Datos de ejemplo</span>
+    </div>
+    <span class="helper" style="color:#c6c6c6;">MVP01 · v1 (Cerrado)</span>
+  </header>
+
+  <main>
+    <!-- Portada · F-01 Entrar como -->
+    <h1>MVP01 · Tickets de soporte (v1)</h1>
+    <p class="helper" style="margin-bottom:24px;">Prototipo navegable de fidelidad baja para probar los flujos del MVP con datos ficticios de CoFake.</p>
+
+    <section class="panel" aria-labelledby="h-vision">
+      <h2 id="h-vision">Visión e hipótesis</h2>
+      <p><strong>Visión:</strong> Una sola cola web de soporte de TI para las ~800 personas de CoFake donde cada ticket tiene dueño, estado e historial visibles, y la jefatura ve cuántas solicitudes hay abiertas, quién las tiene y cuánto demoran.</p>
+      <p style="margin-bottom:0;"><strong>Resultado esperado:</strong> Que Patricia (jefa de soporte) responda cuántas solicitudes hay abiertas, cuántas están tomadas y por quién, y cuánto demoran, sin planilla (O-01 a O-04).</p>
+    </section>
+
+    <section aria-labelledby="h-entrar">
+      <h2 id="h-entrar">Entrar como (F-01) · Journeys del prototipo</h2>
+      <p class="helper" style="margin-bottom:16px;">Elige una persona de ejemplo de CoFake para recorrer su journey. Cada archivo funciona sin conexión y simula el estado en memoria.</p>
+
+      <div class="journey-grid">
+        <article class="journey-card">
+          <div>
+            <span class="tag-perfil perfil-agente">Perfil Agente · Prioridad 1 (dolor)</span>
+            <h3 style="margin:0 0 8px 0;font-size:16px;">Patricia Morales (P-03)</h3>
+            <p class="helper" style="margin-bottom:8px;"><strong>J-05 · Saber cómo está el soporte</strong></p>
+            <p style="margin:0;">Ver cuántas solicitudes hay abiertas, quién las tiene y cuánto demoran; entrar a los tickets detrás de un número, revisar su historial y reasignar.</p>
+          </div>
+          <a class="btn-primary" href="j05-saber-como-esta-el-soporte.html">Entrar como Patricia (J-05)</a>
+        </article>
+
+        <article class="journey-card">
+          <div>
+            <span class="tag-perfil perfil-agente">Perfil Agente · Prioridad 2</span>
+            <h3 style="margin:0 0 8px 0;font-size:16px;">Pedro Soto (P-02)</h3>
+            <p class="helper" style="margin-bottom:8px;"><strong>J-04 · Atender la cola</strong></p>
+            <p style="margin:0;">Ver la cola ordenada por estado y antigüedad, tomar un ticket, resolverlo con nota de resolución, reasignarlo, soltarlo o cancelarlo con motivo.</p>
+          </div>
+          <a class="btn-primary" href="j04-atender-la-cola.html">Entrar como Pedro (J-04)</a>
+        </article>
+
+        <article class="journey-card">
+          <div>
+            <span class="tag-perfil perfil-solicitante">Perfil Solicitante · Prioridad 3</span>
+            <h3 style="margin:0 0 8px 0;font-size:16px;">María González (P-01)</h3>
+            <p class="helper" style="margin-bottom:8px;"><strong>J-01 · Conseguir un acceso</strong></p>
+            <p style="margin:0;">Crear un ticket eligiendo categoría (precarga plantilla y deriva tipo ITIL), ver «Mis tickets», leer el historial y confirmar (o rechazar) la resolución.</p>
+          </div>
+          <a class="btn-primary" href="j01-conseguir-un-acceso.html">Entrar como María (J-01)</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:24px;">
+      <h2>Journeys no construidos aparte</h2>
+      <p style="margin-bottom:0;" class="helper">
+        <strong>J-03 (Camila, Consulta)</strong> se omitió por repetir las mismas pantallas que J-01.
+        <strong>J-02 (Jorge, Falla de equipo)</strong> no se construyó como archivo aparte por tiempo; puedes probar tanto la categoría «Falla de equipo» como la acción «Rechazar con motivo» cambiando el selector «Entrar como» a Jorge Díaz dentro de J-01.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

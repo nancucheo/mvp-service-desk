@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J-01 · María · Conseguir un acceso — Service Desk CoFake</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --surface: #ffffff;
+      --surface-hover: #e8e8e8;
+      --border-subtle: #c6c6c6;
+      --border-strong: #8d8d8d;
+      --text-primary: #161616;
+      --text-secondary: #525252;
+      --text-helper: #6f6f6f;
+      --text-on-color: #ffffff;
+      --interactive: #0f62fe;
+      --interactive-hover: #0050e6;
+      --btn-secondary: #393939;
+      --btn-secondary-hover: #4c4c4c;
+      --error: #da1e28;
+      --success: #24a148;
+
+      --tag-abierto-bg: #e0e0e0;
+      --tag-abierto-fg: #161616;
+      --tag-progreso-bg: #d0e2ff;
+      --tag-progreso-fg: #0043ce;
+      --tag-confirmacion-bg: #e8daff;
+      --tag-confirmacion-fg: #6929c4;
+      --tag-cerrado-bg: #a7f0ba;
+      --tag-cerrado-fg: #0e6027;
+      --tag-cancelado-bg: #ffd7d9;
+      --tag-cancelado-fg: #a2191f;
+
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 24px;
+      --sp-6: 32px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      background: var(--bg);
+    }
+
+    .topbar {
+      background: #161616;
+      color: var(--text-on-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: 0 var(--sp-4);
+      min-height: 48px;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-on-color);
+      text-decoration: none;
+      padding: var(--sp-3) var(--sp-2) var(--sp-3) 0;
+      white-space: nowrap;
+    }
+
+    .badge-demo {
+      font-size: 12px;
+      background: #393939;
+      color: #f4f4f4;
+      padding: 2px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: var(--sp-2);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #c6c6c6;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0 var(--sp-4);
+      min-height: 48px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: #262626; color: var(--text-on-color); }
+    .nav-btn[aria-current="page"] { color: var(--text-on-color); font-weight: 600; border-bottom-color: var(--interactive); }
+
+    .switcher {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: 13px;
+      color: #c6c6c6;
+    }
+
+    .switcher select {
+      background: #262626;
+      color: var(--text-on-color);
+      border: 1px solid #525252;
+      padding: 6px 8px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    .topbar-link {
+      color: #c6c6c6;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topbar-link:hover { color: var(--text-on-color); }
+
+    .btn-trace-toggle {
+      background: #262626;
+      color: #f4f4f4;
+      border: 1px solid #525252;
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-trace-toggle:hover { background: #393939; }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    }
+
+    .trace-label {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #e0e0e0;
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      margin-bottom: var(--sp-3);
+    }
+
+    body.hide-trace .trace-label { display: none; }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-4);
+    }
+
+    h1 { font-size: 24px; line-height: 32px; font-weight: 400; margin: 0; }
+    h2 { font-size: 16px; line-height: 22px; font-weight: 600; margin: 0 0 var(--sp-3) 0; }
+    .helper { color: var(--text-helper); font-size: 13px; margin: var(--sp-1) 0 0 0; }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-4);
+      margin-bottom: var(--sp-4);
+    }
+
+    .form-field { margin-bottom: var(--sp-4); }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: var(--sp-1);
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      min-height: 40px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    .itil-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    th { background: #e0e0e0; font-weight: 600; font-size: 13px; color: var(--text-primary); white-space: nowrap; }
+    tbody tr { height: 40px; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-abierto { background: var(--tag-abierto-bg); color: var(--tag-abierto-fg); }
+    .tag-progreso { background: var(--tag-progreso-bg); color: var(--tag-progreso-fg); }
+    .tag-confirmacion { background: var(--tag-confirmacion-bg); color: var(--tag-confirmacion-fg); }
+    .tag-cerrado { background: var(--tag-cerrado-bg); color: var(--tag-cerrado-fg); }
+    .tag-cancelado { background: var(--tag-cancelado-bg); color: var(--tag-cancelado-fg); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      min-height: 44px;
+      padding: 0 var(--sp-4);
+      font-size: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--interactive); color: var(--text-on-color); }
+    .btn-primary:hover { background: var(--interactive-hover); }
+    .btn-secondary { background: var(--btn-secondary); color: var(--text-on-color); }
+    .btn-secondary:hover { background: var(--btn-secondary-hover); }
+    .btn-ghost { background: transparent; color: var(--interactive); border-color: var(--border-subtle); }
+    .btn-ghost:hover { background: var(--surface-hover); }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      color: var(--interactive);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .link-btn:hover { text-decoration: underline; color: var(--interactive-hover); }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+      gap: var(--sp-4);
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 6px 12px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .meta-list dt { color: var(--text-secondary); font-weight: 600; }
+    .meta-list dd { margin: 0; }
+
+    .description-box {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-3);
+      white-space: pre-line;
+      margin-top: var(--sp-3);
+    }
+
+    .resolution-box {
+      background: #f6f2ff;
+      border: 1px solid #d4bbff;
+      border-left: 4px solid #6929c4;
+      padding: var(--sp-3);
+      margin-bottom: var(--sp-4);
+    }
+
+    .action-form {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--sp-3);
+      margin-top: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li {
+      border-left: 3px solid var(--border-subtle);
+      padding: 0 0 var(--sp-3) var(--sp-4);
+      margin-left: 6px;
+      position: relative;
+    }
+    .timeline li:last-child { padding-bottom: 0; }
+    .timeline li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--interactive);
+      position: absolute;
+      left: -7px;
+      top: 4px;
+    }
+    .event-head { font-weight: 600; font-size: 13px; }
+    .event-meta { font-size: 12px; color: var(--text-helper); }
+    .event-detail { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .event-note {
+      margin-top: 4px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-left: 3px solid var(--border-strong);
+      font-size: 13px;
+    }
+
+    .notice {
+      padding: var(--sp-3) var(--sp-4);
+      border-left: 4px solid var(--interactive);
+      background: var(--surface);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--sp-4);
+      font-size: 13px;
+    }
+    .notice.success { border-left-color: var(--success); }
+
+    .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html">Service Desk · CoFake</a>
+      <span class="badge-demo">Datos de ejemplo</span>
+      <nav class="nav-tabs" aria-label="Navegación de solicitante">
+        <button type="button" class="nav-btn" id="nav-crear" aria-current="page">Crear ticket</button>
+        <button type="button" class="nav-btn" id="nav-mis">Mis tickets</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <!-- J-01 · paso 2 · F-01 -->
+      <div class="switcher">
+        <label for="user-select" style="color:#c6c6c6;font-weight:400;margin:0;">Entrar como:</label>
+        <select id="user-select" aria-label="Cambiar solicitante activo">
+          <option value="María González" selected>María González (Solicitante)</option>
+          <option value="Jorge Díaz">Jorge Díaz (Solicitante)</option>
+          <option value="Camila Núñez">Camila Núñez (Solicitante)</option>
+        </select>
+      </div>
+      <button type="button" class="btn-trace-toggle" id="toggle-trace">Ocultar rótulos</button>
+      <a class="topbar-link" href="index.html">Portada</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="feedback" class="notice success hidden" role="status" aria-live="polite"></div>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 1: CREAR TICKET                                  -->
+    <!-- J-01 · pasos 3 y 4 · F-02                                 -->
+    <!-- ========================================================= -->
+    <section id="view-crear" aria-labelledby="h-crear">
+      <div class="trace-label">J-01 · pasos 3–4 · F-02</div>
+      <div class="page-header">
+        <div>
+          <h1 id="h-crear">Crear ticket de soporte</h1>
+          <p class="helper">Elige la categoría en tu propio lenguaje. La descripción se precarga con una guía que puedes completar o editar libremente.</p>
+        </div>
+      </div>
+
+      <form class="panel" id="form-crear">
+        <div class="form-field">
+          <label for="inp-categoria">Categoría</label>
+          <select id="inp-categoria" required>
+            <option value="">Selecciona una categoría...</option>
+            <option value="Acceso o cuenta">Acceso o cuenta</option>
+            <option value="Falla de equipo">Falla de equipo</option>
+            <option value="Falla de sistema o aplicación">Falla de sistema o aplicación</option>
+            <option value="Red, correo o conectividad">Red, correo o conectividad</option>
+            <option value="Equipo nuevo o periférico">Equipo nuevo o periférico</option>
+            <option value="Software o licencia">Software o licencia</option>
+            <option value="Consulta">Consulta</option>
+          </select>
+          <div id="itil-info" class="itil-pill hidden"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="inp-titulo">Título</label>
+          <input type="text" id="inp-titulo" required placeholder="Ej.: Acceso al sistema de facturación para cierre mensual">
+        </div>
+
+        <div class="form-field">
+          <label for="inp-descripcion">Descripción</label>
+          <textarea id="inp-descripcion" required placeholder="Al elegir una categoría se precarga una plantilla de ayuda..."></textarea>
+          <p class="helper">La plantilla es una guía para dar toda la información de una vez (no hay campos obligatorios por categoría).</p>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Crear ticket</button>
+          <button type="button" class="btn btn-ghost" id="btn-ir-mis">Ver Mis tickets</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 2: MIS TICKETS                                   -->
+    <!-- J-01 · paso 5 · F-03                                      -->
+    <!-- ========================================================= -->
+    <section id="view-mis" class="hidden" aria-labelledby="h-mis">
+      <div class="trace-label">J-01 · paso 5 · F-03</div>
+      <div class="page-header">
+        <div>
+          <h1 id="h-mis">Mis tickets</h1>
+          <p class="helper" id="mis-subtitulo"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-nuevo-desde-lista">+ Crear ticket</button>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="Mis tickets">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Categoría</th>
+              <th>Estado</th>
+              <th>Responsable</th>
+              <th>Creado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-mis"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 3: DETALLE DE MI TICKET Y CONFIRMAR              -->
+    <!-- J-01 · pasos 6 y 8 · F-04, F-05                           -->
+    <!-- ========================================================= -->
+    <section id="view-detalle" class="hidden" aria-labelledby="h-detalle">
+      <div class="trace-label">J-01 · pasos 6 y 8 · F-04, F-05</div>
+      <nav class="breadcrumb" aria-label="Ubicación">
+        <button type="button" class="link-btn" id="volver-mis">← Volver a Mis tickets</button>
+        <span aria-hidden="true">/</span>
+        <span id="detalle-crumb">TK-0000</span>
+      </nav>
+
+      <div class="page-header">
+        <div>
+          <h1 id="h-detalle">Detalle del ticket</h1>
+        </div>
+        <span id="detalle-tag"></span>
+      </div>
+
+      <div id="bloque-resolucion" class="resolution-box hidden"></div>
+
+      <div class="detail-layout">
+        <div>
+          <div class="panel">
+            <h2>Información del ticket</h2>
+            <dl class="meta-list" id="detalle-meta"></dl>
+            <div class="description-box" id="detalle-desc"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Historial de eventos (solo lectura)</h2>
+            <p class="helper" style="margin-bottom:12px;">Qué pasó con tu solicitud, quién la tiene y cuándo cambió.</p>
+            <ol class="timeline" id="detalle-historial"></ol>
+          </div>
+        </div>
+
+        <aside class="panel" aria-labelledby="h-acciones-sol">
+          <h2 id="h-acciones-sol">Acciones del solicitante</h2>
+          <div id="detalle-acciones"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Catálogo de 7 categorías (docs/ejercicio_tecnico.md · Supuestos «Categorías»)
+    const CATEGORIAS = {
+      "Falla de equipo": {
+        tipoItil: "Incidente",
+        plantilla: "Equipo: \nQué falla: \nDesde cuándo: \nA quiénes afecta: "
+      },
+      "Falla de sistema o aplicación": {
+        tipoItil: "Incidente",
+        plantilla: "Sistema: \nPasos para reproducir: \nMensaje de error: \nA quiénes afecta: "
+      },
+      "Red, correo o conectividad": {
+        tipoItil: "Incidente",
+        plantilla: "Ubicación: \nQué no funciona: \nDesde cuándo: "
+      },
+      "Acceso o cuenta": {
+        tipoItil: "Solicitud de servicio",
+        plantilla: "Sistema: \nUsuario: \nPermiso requerido: \nJefatura que aprueba: "
+      },
+      "Equipo nuevo o periférico": {
+        tipoItil: "Solicitud de servicio",
+        plantilla: "Tipo: \nModelo: \nJustificación: "
+      },
+      "Software o licencia": {
+        tipoItil: "Solicitud de servicio",
+        plantilla: "Software: \nVersión: \nCantidad de licencias: "
+      },
+      "Consulta": {
+        tipoItil: "Solicitud de servicio",
+        plantilla: "Pregunta: "
+      }
+    };
+
+    let nextId = 1022;
+    let solicitanteActivo = "María González";
+    let ticketActualId = null;
+    let ultimaPlantillaAplicada = "";
+
+    const tickets = [
+      {
+        id: "TK-1021",
+        titulo: "Acceso a módulo de reportes financieros",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "Esperando confirmación",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-15T14:00:00Z",
+        descripcion: "Sistema: ERP Finanzas\nUsuario: mgonzalez\nPermiso requerido: Lectura de reportes mensuales\nJefatura que aprueba: Roberto Silva",
+        eventos: [
+          { cuando: "2026-12-15T14:00:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-15T14:30:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" },
+          { cuando: "2026-12-16T11:20:00Z", quien: "Pedro Soto", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "Acceso habilitado con perfil de lectura en ERP Finanzas. Ingresa con tu usuario habitual y confirma si ves el menú Reportes." }
+        ]
+      },
+      {
+        id: "TK-1019",
+        titulo: "Acceso a carpeta compartida de presupuestos 2027",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "En progreso",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-16T12:40:00Z",
+        descripcion: "Sistema: Servidor de archivos\nUsuario: mgonzalez\nPermiso requerido: Lectura y escritura en \\\\cofake\\presupuestos-2027\nJefatura que aprueba: Roberto Silva",
+        eventos: [
+          { cuando: "2026-12-16T12:40:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T13:05:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1008",
+        titulo: "Alta de usuario en repositorio interno de documentos",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "Cerrado",
+        responsable: "Ana Fuentes",
+        creadoEn: "2026-12-14T13:00:00Z",
+        descripcion: "Sistema: Gestor documental\nUsuario: mgonzalez\nPermiso requerido: Lectura y escritura carpeta Operaciones\nJefatura que aprueba: Roberto Silva",
+        eventos: [
+          { cuando: "2026-12-14T13:00:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-14T13:30:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" },
+          { cuando: "2026-12-14T15:10:00Z", quien: "Ana Fuentes", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "Permiso habilitado en carpeta Operaciones." },
+          { cuando: "2026-12-14T16:20:00Z", quien: "María González", accion: "Confirmar", estadoAntes: "Esperando confirmación", estadoDespues: "Cerrado", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1018",
+        titulo: "Notebook no enciende después de actualización",
+        categoria: "Falla de equipo",
+        tipoItil: "Incidente",
+        solicitante: "Jorge Díaz",
+        estado: "Esperando confirmación",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-16T12:15:00Z",
+        descripcion: "Equipo: Lenovo ThinkPad T14\nQué falla: Pantalla negra al encender\nDesde cuándo: Hoy 09:15\nA quiénes afecta: Solo a mí",
+        eventos: [
+          { cuando: "2026-12-16T12:15:00Z", quien: "Jorge Díaz", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T12:40:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" },
+          { cuando: "2026-12-16T14:15:00Z", quien: "Pedro Soto", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "Se revirtió el controlador de video. Prueba reiniciar el equipo." }
+        ]
+      },
+      {
+        id: "TK-1013",
+        titulo: "¿Cómo configurar la firma institucional en el correo?",
+        categoria: "Consulta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Camila Núñez",
+        estado: "Esperando confirmación",
+        responsable: "Ana Fuentes",
+        creadoEn: "2026-12-15T16:30:00Z",
+        descripcion: "Pregunta: ¿Dónde está la plantilla oficial de firma para el correo de CoFake?",
+        eventos: [
+          { cuando: "2026-12-15T16:30:00Z", quien: "Camila Núñez", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-15T16:45:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" },
+          { cuando: "2026-12-15T17:05:00Z", quien: "Ana Fuentes", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "La plantilla está en Intranet → Comunicaciones → Firma de correo." }
+        ]
+      }
+    ];
+
+    function tagHtml(estado) {
+      const cls = {
+        "Abierto": "tag-abierto",
+        "En progreso": "tag-progreso",
+        "Esperando confirmación": "tag-confirmacion",
+        "Cerrado": "tag-cerrado",
+        "Cancelado": "tag-cancelado"
+      }[estado] || "tag-abierto";
+      return `<span class="tag ${cls}">${estado}</span>`;
+    }
+
+    function formatFecha(iso) {
+      const d = new Date(iso);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm} ${hh}:${mi}`;
+    }
+
+    function ahoraIso() { return new Date().toISOString(); }
+
+    function showFeedback(msg) {
+      const el = document.getElementById("feedback");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function clearFeedback() { document.getElementById("feedback").classList.add("hidden"); }
+
+    function mostrarVista(nombre) {
+      ["crear", "mis", "detalle"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== nombre);
+      });
+      document.getElementById("nav-crear").setAttribute("aria-current", nombre === "crear" ? "page" : "false");
+      document.getElementById("nav-mis").setAttribute("aria-current", (nombre === "mis" || nombre === "detalle") ? "page" : "false");
+    }
+
+    // Categoría precarga plantilla y deriva tipo ITIL (F-02)
+    document.getElementById("inp-categoria").addEventListener("change", e => {
+      const cat = e.target.value;
+      const info = document.getElementById("itil-info");
+      const desc = document.getElementById("inp-descripcion");
+      if (!cat || !CATEGORIAS[cat]) {
+        info.classList.add("hidden");
+        return;
+      }
+      const def = CATEGORIAS[cat];
+      info.textContent = `Tipo ITIL derivado: ${def.tipoItil}`;
+      info.classList.remove("hidden");
+
+      if (desc.value.trim() === "" || desc.value === ultimaPlantillaAplicada) {
+        desc.value = def.plantilla;
+        ultimaPlantillaAplicada = def.plantilla;
+      }
+    });
+
+    // Crear ticket (F-02)
+    document.getElementById("form-crear").addEventListener("submit", e => {
+      e.preventDefault();
+      const cat = document.getElementById("inp-categoria").value;
+      const titulo = document.getElementById("inp-titulo").value.trim();
+      const desc = document.getElementById("inp-descripcion").value.trim();
+      if (!cat || !titulo || !desc) return;
+
+      const ahora = ahoraIso();
+      const nuevo = {
+        id: `TK-${nextId++}`,
+        titulo,
+        categoria: cat,
+        tipoItil: CATEGORIAS[cat].tipoItil,
+        solicitante: solicitanteActivo,
+        estado: "Abierto",
+        responsable: null,
+        creadoEn: ahora,
+        descripcion: desc,
+        eventos: [
+          { cuando: ahora, quien: solicitanteActivo, accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" }
+        ]
+      };
+      tickets.unshift(nuevo);
+
+      e.target.reset();
+      ultimaPlantillaAplicada = "";
+      document.getElementById("itil-info").classList.add("hidden");
+
+      renderMisTickets();
+      mostrarVista("mis");
+      showFeedback(`Ticket ${nuevo.id} creado en estado Abierto. Puedes seguir su avance aquí.`);
+    });
+
+    // Mis tickets (F-03)
+    function renderMisTickets() {
+      document.getElementById("mis-subtitulo").textContent =
+        `Solicitudes de ${solicitanteActivo}. Abre un ticket en «Esperando confirmación» para leer la nota de resolución y confirmar.`;
+      const propios = tickets.filter(t => t.solicitante === solicitanteActivo);
+      const tbody = document.getElementById("tabla-mis");
+      tbody.innerHTML = "";
+
+      if (propios.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-helper);">Aún no tienes tickets creados.</td></tr>`;
+        return;
+      }
+
+      propios.forEach(t => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><button type="button" class="link-btn" data-open="${t.id}"><strong>${t.id}</strong></button></td>
+          <td><button type="button" class="link-btn" data-open="${t.id}">${t.titulo}</button></td>
+          <td>${t.categoria}</td>
+          <td>${tagHtml(t.estado)}</td>
+          <td>${t.responsable || '<span style="color:var(--text-helper);">Sin asignar</span>'}</td>
+          <td>${formatFecha(t.creadoEn)}</td>
+        `;
+        tr.querySelectorAll("[data-open]").forEach(b =>
+          b.addEventListener("click", () => abrirDetalle(t.id))
+        );
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Detalle del ticket para solicitante (F-04, F-05)
+    function abrirDetalle(id) {
+      clearFeedback();
+      ticketActualId = id;
+      renderDetalle();
+      mostrarVista("detalle");
+    }
+
+    function renderDetalle() {
+      const t = tickets.find(x => x.id === ticketActualId);
+      if (!t) return;
+
+      document.getElementById("detalle-crumb").textContent = t.id;
+      document.getElementById("h-detalle").textContent = `${t.id} · ${t.titulo}`;
+      document.getElementById("detalle-tag").innerHTML = tagHtml(t.estado);
+
+      // Mostrar nota de resolución destacada si está Esperando confirmación
+      const resBox = document.getElementById("bloque-resolucion");
+      const ultimoResolver = [...t.eventos].reverse().find(ev => ev.accion === "Resolver");
+      if (t.estado === "Esperando confirmación" && ultimoResolver) {
+        resBox.innerHTML = `<strong>Nota de resolución (${ultimoResolver.quien}):</strong><br>${ultimoResolver.nota}`;
+        resBox.classList.remove("hidden");
+      } else {
+        resBox.classList.add("hidden");
+      }
+
+      document.getElementById("detalle-meta").innerHTML = `
+        <dt>Solicitante</dt><dd>${t.solicitante}</dd>
+        <dt>Categoría</dt><dd>${t.categoria}</dd>
+        <dt>Tipo ITIL</dt><dd>${t.tipoItil} <span style="color:var(--text-helper);">(derivado)</span></dd>
+        <dt>Responsable</dt><dd><strong>${t.responsable || "Sin asignar"}</strong></dd>
+        <dt>Creado el</dt><dd>${formatFecha(t.creadoEn)}</dd>
+      `;
+      document.getElementById("detalle-desc").textContent = t.descripcion;
+
+      const ol = document.getElementById("detalle-historial");
+      ol.innerHTML = "";
+      t.eventos.forEach(ev => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="event-head">${ev.accion} · ${ev.quien}</div>
+          <div class="event-meta">${formatFecha(ev.cuando)}</div>
+          <div class="event-detail">Estado: ${ev.estadoAntes} → ${ev.estadoDespues} · Responsable: ${ev.respAntes} → ${ev.respDespues}</div>
+          ${ev.nota ? `<div class="event-note">${ev.nota}</div>` : ""}
+        `;
+        ol.appendChild(li);
+      });
+
+      const box = document.getElementById("detalle-acciones");
+      box.innerHTML = "";
+
+      if (t.estado === "Esperando confirmación") {
+        const btnConf = document.createElement("button");
+        btnConf.type = "button";
+        btnConf.className = "btn btn-primary";
+        btnConf.style.width = "100%";
+        btnConf.textContent = "Confirmar resolución (Cerrar)";
+        btnConf.addEventListener("click", () => {
+          t.estado = "Cerrado";
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: solicitanteActivo,
+            accion: "Confirmar",
+            estadoAntes: "Esperando confirmación",
+            estadoDespues: "Cerrado",
+            respAntes: t.responsable,
+            respDespues: t.responsable,
+            nota: ""
+          });
+          renderDetalle();
+          showFeedback(`Confirmaste la resolución de ${t.id}. El ticket quedó Cerrado.`);
+        });
+        box.appendChild(btnConf);
+
+        // También disponible Rechazar con motivo (F-05, D-14)
+        const formRech = document.createElement("form");
+        formRech.className = "action-form";
+        formRech.innerHTML = `
+          <label for="txt-rechazo">¿No quedó resuelto? Rechazar con motivo (F-05)</label>
+          <textarea id="txt-rechazo" required style="min-height:72px;" placeholder="Ej.: Al ingresar sigue mostrando error de permisos."></textarea>
+          <button type="submit" class="btn btn-secondary">Rechazar y devolver a En progreso</button>
+        `;
+        formRech.addEventListener("submit", e => {
+          e.preventDefault();
+          const motivo = document.getElementById("txt-rechazo").value.trim();
+          if (!motivo) return;
+          t.estado = "En progreso";
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: solicitanteActivo,
+            accion: "Rechazar",
+            estadoAntes: "Esperando confirmación",
+            estadoDespues: "En progreso",
+            respAntes: t.responsable,
+            respDespues: t.responsable,
+            nota: motivo
+          });
+          renderDetalle();
+          showFeedback(`Rechazaste la resolución de ${t.id}. Volvió a En progreso con ${t.responsable}.`);
+        });
+        box.appendChild(formRech);
+      } else if (t.estado === "Cerrado" || t.estado === "Cancelado") {
+        box.innerHTML = `<p class="helper">Este ticket está en estado final (${t.estado}). Si el problema vuelve, crea un ticket nuevo.</p>`;
+      } else {
+        box.innerHTML = `<p class="helper">Tu ticket está en estado <strong>${t.estado}</strong>. Cuando un agente lo resuelva podrás confirmar o rechazar aquí.</p>`;
+      }
+    }
+
+    // Navegación
+    document.getElementById("nav-crear").addEventListener("click", () => { clearFeedback(); mostrarVista("crear"); });
+    document.getElementById("nav-mis").addEventListener("click", () => { clearFeedback(); renderMisTickets(); mostrarVista("mis"); });
+    document.getElementById("btn-ir-mis").addEventListener("click", () => { clearFeedback(); renderMisTickets(); mostrarVista("mis"); });
+    document.getElementById("btn-nuevo-desde-lista").addEventListener("click", () => { clearFeedback(); mostrarVista("crear"); });
+    document.getElementById("volver-mis").addEventListener("click", () => { clearFeedback(); renderMisTickets(); mostrarVista("mis"); });
+
+    document.getElementById("user-select").addEventListener("change", e => {
+      solicitanteActivo = e.target.value;
+      renderMisTickets();
+      mostrarVista("mis");
+      showFeedback(`Ahora estás viendo los tickets de ${solicitanteActivo} (Solicitante).`);
+    });
+
+    document.getElementById("toggle-trace").addEventListener("click", e => {
+      const hidden = document.body.classList.toggle("hide-trace");
+      e.target.textContent = hidden ? "Mostrar rótulos" : "Ocultar rótulos";
+    });
+  </script>
+</body>
+</html>

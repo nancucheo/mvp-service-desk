@@ -39,6 +39,42 @@ que no falte ninguna.
 | Origen | Decisión | Por qué no pasa a ADR | Registrada |
 |---|---|---|---|
 
+## Lo que pide el enunciado
+
+### Modelo de datos y por qué
+
+[Pendiente]
+
+### Máquina de estados del ticket y por qué esos estados
+
+[Pendiente]
+
+### Alcance opcional: qué se eligió, qué se dejó fuera y con qué criterio
+
+[Pendiente]
+
+### Escala: qué se rompería o rediseñaría con 50.000 tickets/mes y 5 áreas de soporte
+
+[Pendiente]
+
+### Deuda técnica asumida
+
+[Pendiente]
+
+## Supuestos
+
+Lo que el enunciado no dice y se decidió suponer.
+
+| ID | Supuesto | Por qué | Origen |
+|---|---|---|---|
+
+## Investigaciones
+
+Hallazgos que informan decisiones; no son decisiones (plantilla en `docs/research/plantilla-inv.md`).
+
+| ID | Pregunta | Informa a |
+|---|---|---|
+
 ## Decisiones del starter
 
 Vienen de [`mvp-starter-python`](https://github.com/nancucheo/mvp-starter-python). Un producto no las

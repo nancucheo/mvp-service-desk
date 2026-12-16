@@ -40,3 +40,45 @@ Stack, modelo de datos, estados del ticket, autenticación (puede ser simulada),
    - Qué deuda técnica asumiste conscientemente.
 3. **AI-USAGE.md**: qué herramientas de IA usaste, cómo estructuraste el contexto o las reglas del proyecto, qué delegaste completo al agente, dónde tuviste que intervenir y por qué, y qué salida del agente rechazaste.
 4. **Estrategia de calidad:** no esperamos cobertura completa. Esperamos que nos digas qué probaste, qué no, y cómo decidiste dónde poner el esfuerzo de testing.
+
+## Supuestos de JP para el MVP (agregados; no son parte del PDF)
+
+Lo que el enunciado no define y se decidió suponer, a partir de las investigaciones de `docs/research/`.
+Se registran en `docs/DECISIONS.md` (sección «Supuestos»).
+
+- **Aplicación web de escritorio:** se asumió que la aplicación es web y pensada para escritorio; no se
+  optimiza para móvil.
+- **Stack:** se asumió el del starter: Python (FastAPI) en el backend y React + TypeScript en el front, en
+  un Worker de Cloudflare con D1 (ADR-ST-007).
+- **Soporte interno de TI con prácticas ITIL:** se asumió que «reemplazar su gestión de solicitudes de
+  soporte» es una mesa de ayuda interna, empezando por soporte de TI. La v1 cubre incidentes y solicitudes
+  de servicio; problemas y cambios quedan fuera porque son procesos internos del equipo (INV-001 §4). El
+  diseño debe permitir sumar después otras áreas de soporte.
+- **Categorías:** se asumió que el solicitante elige una categoría en su propio lenguaje y que el tipo ITIL
+  se deriva de ella (INV-001 §2). Cada categoría tiene una descripción por defecto: al elegirla, el campo
+  de descripción se precarga con una plantilla que el solicitante completa o edita. Lo que cambia por
+  categoría son guías, no campos obligatorios (INV-001 §3 y §4). Catálogo inicial:
+
+  | Categoría | Tipo ITIL | Descripción por defecto (plantilla) |
+  |---|---|---|
+  | Falla de equipo | Incidente | Equipo, qué falla, desde cuándo, a quiénes afecta |
+  | Falla de sistema o aplicación | Incidente | Sistema, pasos para reproducir, mensaje de error, a quiénes afecta |
+  | Red, correo o conectividad | Incidente | Ubicación, qué no funciona, desde cuándo |
+  | Acceso o cuenta | Solicitud | Sistema, usuario, permiso requerido, jefatura que aprueba |
+  | Equipo nuevo o periférico | Solicitud | Tipo, modelo, justificación |
+  | Software o licencia | Solicitud | Software, versión, cantidad de licencias |
+  | Consulta | Solicitud | Pregunta |
+
+- **La descripción basta para resolver:** se asumió que la descripción del ticket trae toda la información
+  necesaria (qué se necesita, pasos para reproducir, etc.). Por eso la v1 no necesita un estado de espera
+  por información del solicitante.
+- **«Agente» es una persona:** se asumió que el agente es una persona con rol de agente de soporte, no un
+  agente de IA. El enunciado le da un perfil con vista propia y la acción de cambiar estados.
+- **Volumen:** se asumió que la v1 se diseña para 1.100 tickets al mes, el techo de lo que generan unas
+  800 personas según benchmarks (entre ~330 y ~1.100). Los 50.000 al mes del enunciado son un escenario de
+  escala, entre 45 y 150 veces la carga actual. Entre 55% y 80% de los tickets llega en horario hábil
+  (21 días, 9 horas); a 50.000 al mes, la hora peak recibe entre 342 y 696 tickets, unos 0,2 por segundo
+  (INV-002 §0 y §4).
+- **Estilo de la interfaz:** se asumió el estilo de las herramientas ITSM (menú por perfil, tablas densas,
+  estados como etiquetas con significado), con los valores de diseño de Carbon v11, que tiene licencia
+  Apache 2.0. Los nombres de esas herramientas no aparecen en la interfaz (INV-004 §3).

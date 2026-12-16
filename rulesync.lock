@@ -1,0 +1,27 @@
+{
+  "lockfileVersion": 1,
+  "sources": {
+    "nancucheo/skills-tools": {
+      "requestedRef": "v1.0.0",
+      "resolvedRef": "f94924dbeefadf7c9979d3c3d36f0b9ec8b26261",
+      "resolvedAt": "2026-12-16T20:01:14.571Z",
+      "skills": {
+        "mvp-lean-inception": {
+          "integrity": "sha256-d8efaa6b087b847319200d1b0116e6c4638e2287ad4e82cf6976bd27422a0d0c"
+        },
+        "mvp-prototype": {
+          "integrity": "sha256-b2d87c651087e489d549f9fcb1a1382875f87d34179c19906e38c4852745780c"
+        },
+        "mvp-to-specs": {
+          "integrity": "sha256-d6be14822d5fcb1ae8fde7591c4dda5f213db3027d58df647255ee802f2a7bb8"
+        }
+      },
+      "skillSelection": [
+        "mvp-lean-inception",
+        "mvp-prototype",
+        "mvp-to-specs"
+      ],
+      "skillsPath": "skills"
+    }
+  }
+}

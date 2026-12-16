@@ -38,6 +38,7 @@ que no falte ninguna.
 | [ADR-003](decisions/0003-maquina-de-estados-del-ticket.md) | Máquina de estados del ticket: cinco estados, un solo workflow, responsable separado del estado | Aceptada | MVP01 v1 · D-13, D-14, D-15 | 2026-12-16 19:14 |
 | [ADR-004](decisions/0004-trazabilidad-con-eventos-inmutables.md) | La trazabilidad es un evento inmutable por acción, y el solicitante ve el historial de su ticket | Aceptada | MVP01 v1 · D-16 | 2026-12-16 19:14 |
 | [ADR-005](decisions/0005-metricas-del-dashboard.md) | El dashboard cuenta abiertas, tomadas y sin tomar, y mide la demora desde la creación hasta la confirmación | Aceptada | MVP01 v1 · D-17, D-20, D-21 | 2026-12-16 19:14 |
+| [ADR-008](decisions/0008-nomenclatura-en-espanol-y-nulos-en-todas-las-capas.md) | Los identificadores van en español con una sola convención en todas las capas, y la API trata igual `null` y ausente y nunca acepta textos vacíos | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisión 8 | 2026-12-16 19:53 |
 
 ### Decisiones no registradas
 
@@ -113,6 +114,7 @@ Hallazgos que informan decisiones; no son decisiones (plantilla en `docs/researc
 | [INV-002](research/INV-002-volumen-y-peaks.md) | ¿Qué carga tendrá la v1 y qué significa en números el escenario de 50.000 tickets/mes? | Supuestos de volumen; escala |
 | [INV-003](research/INV-003-maquina-de-estados-como-aplicarla.md) | ¿Cómo se lleva a la práctica una máquina de estados (validaciones, eventos, métricas)? | Máquina de estados; trazabilidad |
 | [INV-004](research/INV-004-seleccion-design-system.md) | ¿De qué sistema de diseño se toman el estilo y los patrones, con licencia compatible con un repo público? | Estilo de la interfaz |
+| [INV-005](research/INV-005-nulos-y-vacios-en-apis.md) | ¿Hay un estándar para manejar nulos, campos ausentes y strings vacíos en una API JSON? | ADR-008: nulos y vacíos en la API |
 
 ## Decisiones del starter
 
@@ -138,4 +140,3 @@ modifica: si una decisión del producto choca con una, se detiene y se discute (
 | [ADR-ST-015](decisions/starter/0015-healthchecks-livez-y-readyz.md) | La API expone `/api/livez` y `/api/readyz` en formato `application/health+json`, y el front se verifica con un smoke E2E | Aceptada | Arquitectura |
 | [ADR-ST-016](decisions/starter/0016-tanstack-query-para-los-datos-del-front.md) | El front maneja los datos de la API con TanStack Query | Aceptada | Arquitectura |
 | [ADR-ST-017](decisions/starter/0017-starter-skills-tools-y-producto.md) | El trabajo se reparte en tres repos: este starter, `skills-tools` y el producto; las reglas se combinan en capas y las skills de producto se instalan fijadas a un tag | Aceptada | Proceso |
-| 19:23–19:27 | 3.1 (revisión) y 3.2–3.3: verificar que las 23 decisiones estén en `DECISIONS.md` (se explicitó el rango D-01 a D-06), supuestos S-01 a S-09 y convenciones de dominio en `20-producto.md` | Claude Opus 5.5 | Delegado: Claude escribió y regeneró las reglas; JP revisó | Aprobó el plan | — | [Pendiente] |

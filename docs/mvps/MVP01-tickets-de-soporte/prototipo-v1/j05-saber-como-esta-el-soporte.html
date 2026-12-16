@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J-05 · Patricia · Saber cómo está el soporte — Service Desk CoFake</title>
+  <style>
+    :root {
+      /* Valores base tema Gray 10 (INV-004 §3) */
+      --bg: #f4f4f4;
+      --surface: #ffffff;
+      --surface-hover: #e8e8e8;
+      --border-subtle: #c6c6c6;
+      --border-strong: #8d8d8d;
+      --text-primary: #161616;
+      --text-secondary: #525252;
+      --text-helper: #6f6f6f;
+      --text-on-color: #ffffff;
+      --interactive: #0f62fe;
+      --interactive-hover: #0050e6;
+      --btn-secondary: #393939;
+      --btn-secondary-hover: #4c4c4c;
+      --error: #da1e28;
+      --success: #24a148;
+
+      /* Etiquetas de estado */
+      --tag-abierto-bg: #e0e0e0;
+      --tag-abierto-fg: #161616;
+      --tag-progreso-bg: #d0e2ff;
+      --tag-progreso-fg: #0043ce;
+      --tag-confirmacion-bg: #e8daff;
+      --tag-confirmacion-fg: #6929c4;
+      --tag-cerrado-bg: #a7f0ba;
+      --tag-cerrado-fg: #0e6027;
+      --tag-cancelado-bg: #ffd7d9;
+      --tag-cancelado-fg: #a2191f;
+
+      /* Escala de espaciado */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 24px;
+      --sp-6: 32px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      background: var(--bg);
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: #161616;
+      color: var(--text-on-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: 0 var(--sp-4);
+      min-height: 48px;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-on-color);
+      text-decoration: none;
+      padding: var(--sp-3) var(--sp-2) var(--sp-3) 0;
+      white-space: nowrap;
+    }
+
+    .badge-demo {
+      font-size: 12px;
+      background: #393939;
+      color: #f4f4f4;
+      padding: 2px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: var(--sp-2);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #c6c6c6;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0 var(--sp-4);
+      min-height: 48px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: #262626;
+      color: var(--text-on-color);
+    }
+
+    .nav-btn[aria-current="page"] {
+      color: var(--text-on-color);
+      font-weight: 600;
+      border-bottom-color: var(--interactive);
+    }
+
+    .switcher {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: 13px;
+      color: #c6c6c6;
+    }
+
+    .switcher select {
+      background: #262626;
+      color: var(--text-on-color);
+      border: 1px solid #525252;
+      padding: 6px 8px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    .topbar-link {
+      color: #c6c6c6;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topbar-link:hover { color: var(--text-on-color); }
+
+    .btn-trace-toggle {
+      background: #262626;
+      color: #f4f4f4;
+      border: 1px solid #525252;
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-trace-toggle:hover { background: #393939; }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    }
+
+    /* Rótulo de trazabilidad */
+    .trace-label {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #e0e0e0;
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      margin-bottom: var(--sp-3);
+    }
+
+    body.hide-trace .trace-label { display: none; }
+
+    /* Encabezados y migas */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-4);
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      margin: 0 0 var(--sp-3) 0;
+    }
+
+    .helper {
+      color: var(--text-helper);
+      font-size: 13px;
+      margin: var(--sp-1) 0 0 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Paneles / tarjetas */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-4);
+      margin-bottom: var(--sp-4);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-4);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-3);
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    .kpi-card.static { cursor: default; }
+    .kpi-card.static:hover { background: var(--bg); border-color: var(--border-subtle); }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      line-height: 36px;
+      font-weight: 400;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--sp-1);
+    }
+
+    .kpi-card:not(.static) .kpi-value {
+      color: var(--interactive);
+    }
+
+    /* Tablas densas */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    th {
+      background: #e0e0e0;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tbody tr { height: 40px; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Enlaces numéricos limpios (sin subrayado ruidoso, alineados igual que los ceros) */
+    .num-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--interactive);
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 32px;
+      min-height: 32px;
+      text-align: right;
+      border-radius: 2px;
+    }
+
+    .num-btn:hover {
+      background: #d0e2ff;
+      color: var(--interactive-hover);
+    }
+
+    .num-zero {
+      color: var(--text-helper);
+      display: inline-block;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* Tags de estado */
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-abierto { background: var(--tag-abierto-bg); color: var(--tag-abierto-fg); }
+    .tag-progreso { background: var(--tag-progreso-bg); color: var(--tag-progreso-fg); }
+    .tag-confirmacion { background: var(--tag-confirmacion-bg); color: var(--tag-confirmacion-fg); }
+    .tag-cerrado { background: var(--tag-cerrado-bg); color: var(--tag-cerrado-fg); }
+    .tag-cancelado { background: var(--tag-cancelado-bg); color: var(--tag-cancelado-fg); }
+
+    /* Botones y enlaces */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      min-height: 44px;
+      padding: 0 var(--sp-4);
+      font-size: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--interactive); color: var(--text-on-color); }
+    .btn-primary:hover { background: var(--interactive-hover); }
+
+    .btn-secondary { background: var(--btn-secondary); color: var(--text-on-color); }
+    .btn-secondary:hover { background: var(--btn-secondary-hover); }
+
+    .btn-ghost { background: transparent; color: var(--interactive); border-color: var(--border-subtle); }
+    .btn-ghost:hover { background: var(--surface-hover); }
+
+    .btn-danger { background: var(--error); color: var(--text-on-color); }
+    .btn-danger:hover { background: #b81922; }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      color: var(--interactive);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .link-btn:hover { text-decoration: underline; color: var(--interactive-hover); }
+
+    /* Detalle del ticket */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+      gap: var(--sp-4);
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 6px 12px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .meta-list dt { color: var(--text-secondary); font-weight: 600; }
+    .meta-list dd { margin: 0; }
+
+    .description-box {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      padding: var(--sp-3);
+      white-space: pre-line;
+      margin-top: var(--sp-3);
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    .action-form {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      min-height: 40px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    /* Historial de eventos */
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .timeline li {
+      border-left: 3px solid var(--border-subtle);
+      padding: 0 0 var(--sp-3) var(--sp-4);
+      margin-left: 6px;
+      position: relative;
+    }
+
+    .timeline li:last-child { padding-bottom: 0; }
+
+    .timeline li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--interactive);
+      position: absolute;
+      left: -7px;
+      top: 4px;
+    }
+
+    .event-head {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .event-meta {
+      font-size: 12px;
+      color: var(--text-helper);
+    }
+
+    .event-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .event-note {
+      margin-top: 4px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-left: 3px solid var(--border-strong);
+      font-size: 13px;
+    }
+
+    /* Mensajes */
+    .notice {
+      padding: var(--sp-3) var(--sp-4);
+      border-left: 4px solid var(--interactive);
+      background: var(--surface);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--sp-4);
+      font-size: 13px;
+    }
+
+    .notice.success { border-left-color: var(--success); }
+    .notice.error { border-left-color: var(--error); }
+
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--interactive);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html">Service Desk · CoFake</a>
+      <span class="badge-demo">Datos de ejemplo</span>
+      <nav class="nav-tabs" aria-label="Navegación de agente">
+        <button type="button" class="nav-btn" id="nav-dashboard" aria-current="page">Dashboard</button>
+        <button type="button" class="nav-btn" id="nav-cola">Cola</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <!-- J-05 · paso 1 · F-01 -->
+      <div class="switcher">
+        <label for="user-select" style="color:#c6c6c6;font-weight:400;margin:0;">Entrar como:</label>
+        <select id="user-select" aria-label="Cambiar agente activo">
+          <option value="Patricia Morales" selected>Patricia Morales (Agente · Jefa)</option>
+          <option value="Pedro Soto">Pedro Soto (Agente)</option>
+          <option value="Ana Fuentes">Ana Fuentes (Agente)</option>
+        </select>
+      </div>
+      <button type="button" class="btn-trace-toggle" id="toggle-trace">Ocultar rótulos</button>
+      <a class="topbar-link" href="index.html">Portada</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="feedback" class="notice success hidden" role="status" aria-live="polite"></div>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 1: DASHBOARD DE SOPORTE                          -->
+    <!-- J-05 · paso 2 y paso 3 · F-12, F-13                       -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" aria-labelledby="h-dashboard">
+      <div class="trace-label">J-05 · pasos 2–3 (dolor) · F-12, F-13</div>
+      <div class="page-header">
+        <div>
+          <h1 id="h-dashboard">Dashboard de soporte</h1>
+          <p class="helper">Estado actual de las solicitudes de TI de CoFake. Haz clic en cualquier número para ver los tickets detrás.</p>
+        </div>
+      </div>
+
+      <!-- Bloque 1: Abiertas por estado y sin tomar (F-12) -->
+      <div class="panel">
+        <h2>Tickets abiertos por estado</h2>
+        <div class="kpi-row" id="kpi-estados"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Bloque 2: Quién los tiene (F-12) -->
+        <div class="panel" style="margin-bottom:0;">
+          <h2>Quién los tiene (tickets abiertos)</h2>
+          <p class="helper" style="margin-bottom:12px;">Tickets no finales con responsable y sin tomar.</p>
+          <div class="table-wrap" style="border:none;">
+            <table aria-label="Tickets abiertos por agente">
+              <thead>
+                <tr>
+                  <th>Responsable</th>
+                  <th class="num">Abierto</th>
+                  <th class="num">En progreso</th>
+                  <th class="num">Esp. conf.</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-agentes"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bloque 3: Cuánto demoran (F-13) -->
+        <div class="panel" style="margin-bottom:0;">
+          <h2>Cuánto demoran (creación → confirmar)</h2>
+          <p class="helper" style="margin-bottom:12px;">Solo tickets Cerrados, reloj corrido 24/7. Los Cancelados no cuentan para la demora.</p>
+          <div class="kpi-row" id="kpi-demora"></div>
+          <p class="helper" style="margin-top:12px;" id="demora-resumen"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 2: LISTA DE TICKETS DETRÁS DEL NÚMERO            -->
+    <!-- J-05 · paso 4 · F-14                                      -->
+    <!-- ========================================================= -->
+    <section id="view-lista" class="hidden" aria-labelledby="h-lista">
+      <div class="trace-label">J-05 · paso 4 · F-14</div>
+      <nav class="breadcrumb" aria-label="Ubicación">
+        <button type="button" class="link-btn" id="back-to-dashboard">Dashboard</button>
+        <span aria-hidden="true">/</span>
+        <span id="lista-crumb">Tickets</span>
+      </nav>
+      <div class="page-header">
+        <div>
+          <h1 id="h-lista">Tickets</h1>
+          <p class="helper" id="lista-subtitulo"></p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-volver-dashboard">← Volver al dashboard</button>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Lista de tickets del indicador">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Categoría</th>
+              <th>Estado</th>
+              <th>Responsable</th>
+              <th>Creado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-lista"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 3: COLA DE TODOS LOS TICKETS                     -->
+    <!-- J-05 · paso 6 (acceso alternativo) · F-06                 -->
+    <!-- ========================================================= -->
+    <section id="view-cola" class="hidden" aria-labelledby="h-cola">
+      <div class="trace-label">J-05 · paso 6 · F-06</div>
+      <div class="page-header">
+        <div>
+          <h1 id="h-cola">Cola de tickets</h1>
+          <p class="helper">Todos los tickets ordenados por estado y del más antiguo al más nuevo dentro de cada estado.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Cola completa de tickets">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Categoría (Tipo ITIL)</th>
+              <th>Estado</th>
+              <th>Responsable</th>
+              <th>Creado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cola"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 4: DETALLE, HISTORIAL Y REASIGNAR                -->
+    <!-- J-05 · pasos 5 y 6 · F-04, F-11, F-07, F-09, F-10         -->
+    <!-- ========================================================= -->
+    <section id="view-detalle" class="hidden" aria-labelledby="h-detalle">
+      <div class="trace-label">J-05 · pasos 5–6 · F-04, F-11</div>
+      <nav class="breadcrumb" aria-label="Ubicación">
+        <button type="button" class="link-btn" id="detalle-volver-link">← Volver</button>
+        <span aria-hidden="true">/</span>
+        <span id="detalle-crumb">TK-0000</span>
+      </nav>
+
+      <div class="page-header">
+        <div>
+          <h1 id="h-detalle">Detalle del ticket</h1>
+        </div>
+        <span id="detalle-tag"></span>
+      </div>
+
+      <div class="detail-layout">
+        <!-- Columna izquierda: datos + historial -->
+        <div>
+          <div class="panel">
+            <h2>Información del ticket</h2>
+            <dl class="meta-list" id="detalle-meta"></dl>
+            <div class="description-box" id="detalle-desc"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Historial de eventos</h2>
+            <p class="helper" style="margin-bottom:12px;">Registro inmutable de cada acción (quién, cuándo, estado y responsable).</p>
+            <ol class="timeline" id="detalle-historial"></ol>
+          </div>
+        </div>
+
+        <!-- Columna derecha: acciones de agente -->
+        <aside class="panel" aria-labelledby="h-acciones">
+          <h2 id="h-acciones">Acciones de agente</h2>
+          <p class="helper" id="acciones-agente-activo" style="margin-bottom:12px;"></p>
+          <div class="action-group" id="detalle-acciones"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AGENTES = ["Patricia Morales", "Pedro Soto", "Ana Fuentes"];
+    const ESTADOS_ABIERTOS = ["Abierto", "En progreso", "Esperando confirmación"];
+    const ORDEN_ESTADOS = {
+      "Abierto": 1,
+      "En progreso": 2,
+      "Esperando confirmación": 3,
+      "Cerrado": 4,
+      "Cancelado": 5
+    };
+
+    // Datos de ejemplo ficticios de CoFake (fechas ISO UTC para cálculo exacto de demora)
+    const tickets = [
+      {
+        id: "TK-1018",
+        titulo: "Notebook no enciende después de actualización",
+        categoria: "Falla de equipo",
+        tipoItil: "Incidente",
+        solicitante: "Jorge Díaz",
+        estado: "Abierto",
+        responsable: null,
+        creadoEn: "2026-12-16T12:15:00Z",
+        descripcion: "Equipo: Lenovo ThinkPad T14\nQué falla: Pantalla negra al encender\nDesde cuándo: Hoy 09:15\nA quiénes afecta: Solo a mí",
+        eventos: [
+          { cuando: "2026-12-16T12:15:00Z", quien: "Jorge Díaz", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1019",
+        titulo: "Acceso a sistema de facturación para cierre mensual",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "Abierto",
+        responsable: null,
+        creadoEn: "2026-12-16T13:40:00Z",
+        descripcion: "Sistema: ERP Facturación\nUsuario: mgonzalez\nPermiso requerido: Consulta y emisión de reportes\nJefatura que aprueba: Roberto Silva",
+        eventos: [
+          { cuando: "2026-12-16T13:40:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1020",
+        titulo: "Sin conexión a red Wi-Fi en sala de reuniones piso 4",
+        categoria: "Red, correo o conectividad",
+        tipoItil: "Incidente",
+        solicitante: "Luis Herrera",
+        estado: "Abierto",
+        responsable: null,
+        creadoEn: "2026-12-16T15:05:00Z",
+        descripcion: "Ubicación: Edificio central, piso 4, sala A\nQué no funciona: Wi-Fi corporativo no asigna IP\nDesde cuándo: Hoy 12:00",
+        eventos: [
+          { cuando: "2026-12-16T15:05:00Z", quien: "Luis Herrera", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1017",
+        titulo: "Renovación de licencia de herramienta de diseño",
+        categoria: "Software o licencia",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Sofía Muñoz",
+        estado: "Abierto",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-16T11:30:00Z",
+        descripcion: "Software: Editor vectorial\nVersión: 2026\nCantidad de licencias: 1",
+        eventos: [
+          { cuando: "2026-12-16T11:30:00Z", quien: "Sofía Muñoz", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T11:45:00Z", quien: "Patricia Morales", accion: "Reasignar", estadoAntes: "Abierto", estadoDespues: "Abierto", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1012",
+        titulo: "Error 500 al exportar planilla de asistencia",
+        categoria: "Falla de sistema o aplicación",
+        tipoItil: "Incidente",
+        solicitante: "Carolina Vega",
+        estado: "En progreso",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-15T14:00:00Z",
+        descripcion: "Sistema: Portal RRHH\nPasos: Reportes → Asistencia → Exportar CSV\nError: HTTP 500\nA quiénes afecta: Equipo de Personas (5 personas)",
+        eventos: [
+          { cuando: "2026-12-15T14:00:00Z", quien: "Carolina Vega", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-15T14:35:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1014",
+        titulo: "Teclado con teclas bloqueadas en puesto 214",
+        categoria: "Falla de equipo",
+        tipoItil: "Incidente",
+        solicitante: "Diego Castro",
+        estado: "En progreso",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-15T18:10:00Z",
+        descripcion: "Equipo: Teclado USB estándar\nQué falla: Teclas Enter y Espacio no responden\nDesde cuándo: Ayer tarde\nA quiénes afecta: Solo a mí",
+        eventos: [
+          { cuando: "2026-12-15T18:10:00Z", quien: "Diego Castro", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T12:10:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1015",
+        titulo: "Monitor adicional para puesto de analista financiero",
+        categoria: "Equipo nuevo o periférico",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Valeria Rojas",
+        estado: "En progreso",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-16T12:00:00Z",
+        descripcion: "Tipo: Monitor 24 pulgadas\nModelo: Estándar oficina\nJustificación: Ingreso nuevo en Finanzas",
+        eventos: [
+          { cuando: "2026-12-16T12:00:00Z", quien: "Valeria Rojas", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T12:25:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" },
+          { cuando: "2026-12-16T13:15:00Z", quien: "Ana Fuentes", accion: "Reasignar", estadoAntes: "En progreso", estadoDespues: "En progreso", respAntes: "Ana Fuentes", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1016",
+        titulo: "Correo rebota al enviar a proveedores externos",
+        categoria: "Red, correo o conectividad",
+        tipoItil: "Incidente",
+        solicitante: "Matías Paredes",
+        estado: "En progreso",
+        responsable: "Ana Fuentes",
+        creadoEn: "2026-12-16T13:00:00Z",
+        descripcion: "Ubicación: Remoto (VPN)\nQué no funciona: Rebote SMTP al enviar adjuntos PDF\nDesde cuándo: Hoy 10:00",
+        eventos: [
+          { cuando: "2026-12-16T13:00:00Z", quien: "Matías Paredes", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-16T13:20:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1011",
+        titulo: "Restablecer contraseña de VPN corporativa",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Camila Núñez",
+        estado: "Esperando confirmación",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-15T13:00:00Z",
+        descripcion: "Sistema: VPN CoFake\nUsuario: cnunez\nPermiso requerido: Desbloqueo y clave temporal\nJefatura que aprueba: No aplica",
+        eventos: [
+          { cuando: "2026-12-15T13:00:00Z", quien: "Camila Núñez", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-15T13:20:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" },
+          { cuando: "2026-12-15T14:10:00Z", quien: "Pedro Soto", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "Cuenta desbloqueada y clave temporal enviada por canal interno." }
+        ]
+      },
+      {
+        id: "TK-1013",
+        titulo: "¿Cómo configurar la firma institucional en el correo?",
+        categoria: "Consulta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Camila Núñez",
+        estado: "Esperando confirmación",
+        responsable: "Ana Fuentes",
+        creadoEn: "2026-12-15T16:30:00Z",
+        descripcion: "Pregunta: ¿Dónde está la plantilla oficial de firma para el correo de CoFake?",
+        eventos: [
+          { cuando: "2026-12-15T16:30:00Z", quien: "Camila Núñez", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-15T16:45:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" },
+          { cuando: "2026-12-15T17:05:00Z", quien: "Ana Fuentes", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "La plantilla está en Intranet → Comunicaciones → Firma de correo. Copia el bloque y pégalo en Configuración → Firma." }
+        ]
+      },
+      {
+        id: "TK-1008",
+        titulo: "Alta de usuario en repositorio interno de documentos",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "Cerrado",
+        responsable: "Ana Fuentes",
+        creadoEn: "2026-12-14T13:00:00Z",
+        confirmadoEn: "2026-12-14T16:20:00Z", // 3h 20m
+        descripcion: "Sistema: Gestor documental\nUsuario: mgonzalez\nPermiso requerido: Lectura y escritura carpeta Operaciones\nJefatura que aprueba: Roberto Silva",
+        eventos: [
+          { cuando: "2026-12-14T13:00:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-14T13:30:00Z", quien: "Ana Fuentes", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Ana Fuentes", nota: "" },
+          { cuando: "2026-12-14T15:10:00Z", quien: "Ana Fuentes", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "Permiso habilitado en carpeta Operaciones." },
+          { cuando: "2026-12-14T16:20:00Z", quien: "María González", accion: "Confirmar", estadoAntes: "Esperando confirmación", estadoDespues: "Cerrado", respAntes: "Ana Fuentes", respDespues: "Ana Fuentes", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1009",
+        titulo: "Impresora piso 2 atasca papel al imprimir doble cara",
+        categoria: "Falla de equipo",
+        tipoItil: "Incidente",
+        solicitante: "Jorge Díaz",
+        estado: "Cerrado",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-14T14:00:00Z",
+        confirmadoEn: "2026-12-14T20:45:00Z", // 6h 45m
+        descripcion: "Equipo: Impresora multifunción piso 2\nQué falla: Atascos continuos en dúplex\nDesde cuándo: Lunes 11:00\nA quiénes afecta: Todo el piso 2",
+        eventos: [
+          { cuando: "2026-12-14T14:00:00Z", quien: "Jorge Díaz", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-14T14:40:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" },
+          { cuando: "2026-12-14T17:30:00Z", quien: "Pedro Soto", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "Rodillo limpio y prueba de 20 páginas OK." },
+          { cuando: "2026-12-14T20:45:00Z", quien: "Jorge Díaz", accion: "Confirmar", estadoAntes: "Esperando confirmación", estadoDespues: "Cerrado", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1010",
+        titulo: "Instalación de cliente de base de datos para análisis",
+        categoria: "Software o licencia",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "Valeria Rojas",
+        estado: "Cerrado",
+        responsable: "Pedro Soto",
+        creadoEn: "2026-12-13T15:00:00Z",
+        confirmadoEn: "2026-12-14T17:10:00Z", // 26h 10m
+        descripcion: "Software: Cliente SQL\nVersión: Última estable\nCantidad de licencias: 1",
+        eventos: [
+          { cuando: "2026-12-13T15:00:00Z", quien: "Valeria Rojas", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-13T17:00:00Z", quien: "Pedro Soto", accion: "Tomar", estadoAntes: "Abierto", estadoDespues: "En progreso", respAntes: "Sin asignar", respDespues: "Pedro Soto", nota: "" },
+          { cuando: "2026-12-14T13:00:00Z", quien: "Pedro Soto", accion: "Resolver", estadoAntes: "En progreso", estadoDespues: "Esperando confirmación", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "Instalado con perfil de solo lectura." },
+          { cuando: "2026-12-14T17:10:00Z", quien: "Valeria Rojas", accion: "Confirmar", estadoAntes: "Esperando confirmación", estadoDespues: "Cerrado", respAntes: "Pedro Soto", respDespues: "Pedro Soto", nota: "" }
+        ]
+      },
+      {
+        id: "TK-1007",
+        titulo: "Solicitud duplicada de acceso a facturación",
+        categoria: "Acceso o cuenta",
+        tipoItil: "Solicitud de servicio",
+        solicitante: "María González",
+        estado: "Cancelado",
+        responsable: "Patricia Morales",
+        creadoEn: "2026-12-14T12:00:00Z",
+        descripcion: "Duplicado por error al enviar.",
+        eventos: [
+          { cuando: "2026-12-14T12:00:00Z", quien: "María González", accion: "Crear", estadoAntes: "—", estadoDespues: "Abierto", respAntes: "—", respDespues: "Sin asignar", nota: "" },
+          { cuando: "2026-12-14T12:15:00Z", quien: "Patricia Morales", accion: "Cancelar", estadoAntes: "Abierto", estadoDespues: "Cancelado", respAntes: "Sin asignar", respDespues: "Patricia Morales", nota: "Duplicado del ticket TK-1008." }
+        ]
+      }
+    ];
+
+    let agenteActivo = "Patricia Morales";
+    let vistaActual = "dashboard";
+    let listaContexto = { titulo: "", subtitulo: "", filtroFn: () => true };
+    let origenDetalle = "dashboard";
+    let ticketActualId = null;
+
+    // Utilidades
+    function tagHtml(estado) {
+      const cls = {
+        "Abierto": "tag-abierto",
+        "En progreso": "tag-progreso",
+        "Esperando confirmación": "tag-confirmacion",
+        "Cerrado": "tag-cerrado",
+        "Cancelado": "tag-cancelado"
+      }[estado] || "tag-abierto";
+      return `<span class="tag ${cls}">${estado}</span>`;
+    }
+
+    function formatFecha(iso) {
+      const d = new Date(iso);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm} ${hh}:${mi}`;
+    }
+
+    function formatDuracion(ms) {
+      const mins = Math.round(ms / 60000);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h} h ${String(m).padStart(2, "0")} min`;
+    }
+
+    function ahoraIso() {
+      return new Date().toISOString();
+    }
+
+    function showFeedback(msg, isError = false) {
+      const el = document.getElementById("feedback");
+      el.textContent = msg;
+      el.className = `notice ${isError ? "error" : "success"}`;
+      el.classList.remove("hidden");
+    }
+
+    function clearFeedback() {
+      document.getElementById("feedback").classList.add("hidden");
+    }
+
+    function mostrarVista(nombre) {
+      vistaActual = nombre;
+      ["dashboard", "lista", "cola", "detalle"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== nombre);
+      });
+      document.getElementById("nav-dashboard").setAttribute("aria-current", (nombre === "dashboard" || nombre === "lista") ? "page" : "false");
+      document.getElementById("nav-cola").setAttribute("aria-current", nombre === "cola" ? "page" : "false");
+    }
+
+    // Render: Dashboard (F-12, F-13)
+    function renderDashboard() {
+      const abiertos = tickets.filter(t => ESTADOS_ABIERTOS.includes(t.estado));
+      const sinTomar = abiertos.filter(t => !t.responsable);
+      const porEstado = {
+        "Abierto": abiertos.filter(t => t.estado === "Abierto"),
+        "En progreso": abiertos.filter(t => t.estado === "En progreso"),
+        "Esperando confirmación": abiertos.filter(t => t.estado === "Esperando confirmación")
+      };
+
+      const kpiContainer = document.getElementById("kpi-estados");
+      kpiContainer.innerHTML = "";
+
+      const cards = [
+        { label: "Total abiertos", count: abiertos.length, tag: "", titulo: "Todos los tickets abiertos", sub: "Tickets en estado Abierto, En progreso o Esperando confirmación.", fn: t => ESTADOS_ABIERTOS.includes(t.estado) },
+        { label: "Abierto", count: porEstado["Abierto"].length, tag: tagHtml("Abierto"), titulo: "Tickets en estado Abierto", sub: "Aún nadie los empezó (con o sin responsable asignado).", fn: t => t.estado === "Abierto" },
+        { label: "En progreso", count: porEstado["En progreso"].length, tag: tagHtml("En progreso"), titulo: "Tickets En progreso", sub: "Un agente los está atendiendo actualmente.", fn: t => t.estado === "En progreso" },
+        { label: "Esperando confirmación", count: porEstado["Esperando confirmación"].length, tag: tagHtml("Esperando confirmación"), titulo: "Tickets Esperando confirmación", sub: "Resueltos por el agente; falta confirmación del solicitante.", fn: t => t.estado === "Esperando confirmación" },
+        { label: "Sin tomar", count: sinTomar.length, tag: "", titulo: "Tickets sin tomar", sub: "Tickets abiertos que todavía no tienen responsable asignado.", fn: t => ESTADOS_ABIERTOS.includes(t.estado) && !t.responsable }
+      ];
+
+      cards.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kpi-card";
+        btn.innerHTML = `<span class="kpi-label"><span>${c.label}</span>${c.tag}</span><span class="kpi-value">${c.count}</span>`;
+        btn.addEventListener("click", () => abrirLista(c.titulo, c.sub, c.fn));
+        kpiContainer.appendChild(btn);
+      });
+
+      // Tabla: Quién los tiene
+      const tbody = document.getElementById("tabla-agentes");
+      tbody.innerHTML = "";
+
+      const filas = [
+        ...AGENTES.map(ag => ({
+          nombre: ag,
+          esSinTomar: false,
+          ab: abiertos.filter(t => t.responsable === ag && t.estado === "Abierto").length,
+          ep: abiertos.filter(t => t.responsable === ag && t.estado === "En progreso").length,
+          ec: abiertos.filter(t => t.responsable === ag && t.estado === "Esperando confirmación").length
+        })),
+        {
+          nombre: "Sin tomar",
+          esSinTomar: true,
+          ab: sinTomar.filter(t => t.estado === "Abierto").length,
+          ep: 0,
+          ec: 0
+        }
+      ];
+
+      filas.forEach(f => {
+        const total = f.ab + f.ep + f.ec;
+        const tr = document.createElement("tr");
+
+        const tdNombre = document.createElement("td");
+        tdNombre.textContent = f.nombre;
+        if (f.esSinTomar) tdNombre.style.fontWeight = "600";
+        tr.appendChild(tdNombre);
+
+        const celdas = [
+          { val: f.ab, estado: "Abierto" },
+          { val: f.ep, estado: "En progreso" },
+          { val: f.ec, estado: "Esperando confirmación" },
+          { val: total, estado: null }
+        ];
+
+        celdas.forEach(cel => {
+          const td = document.createElement("td");
+          td.className = "num";
+          if (cel.val > 0) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "num-btn";
+            btn.textContent = cel.val;
+            btn.setAttribute("aria-label", `Ver ${cel.val} tickets de ${f.nombre}${cel.estado ? ` en ${cel.estado}` : ""}`);
+            btn.addEventListener("click", () => {
+              const titulo = f.esSinTomar
+                ? "Tickets sin tomar"
+                : `${f.nombre} · ${cel.estado ? cel.estado : "Todos sus abiertos"}`;
+              const sub = f.esSinTomar
+                ? "Tickets abiertos sin responsable."
+                : `Tickets abiertos asignados a ${f.nombre}${cel.estado ? ` en estado ${cel.estado}` : ""}.`;
+              abrirLista(titulo, sub, t => {
+                if (!ESTADOS_ABIERTOS.includes(t.estado)) return false;
+                if (f.esSinTomar ? t.responsable !== null : t.responsable !== f.nombre) return false;
+                if (cel.estado && t.estado !== cel.estado) return false;
+                return true;
+              });
+            });
+            td.appendChild(btn);
+          } else {
+            const span = document.createElement("span");
+            span.className = "num-zero";
+            span.textContent = "0";
+            td.appendChild(span);
+          }
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      // Demora (F-13)
+      const cerrados = tickets.filter(t => t.estado === "Cerrado" && t.confirmadoEn);
+      const cancelados = tickets.filter(t => t.estado === "Cancelado");
+      const duraciones = cerrados
+        .map(t => new Date(t.confirmadoEn) - new Date(t.creadoEn))
+        .sort((a, b) => a - b);
+
+      let medianaTxt = "—";
+      let promedioTxt = "—";
+      if (duraciones.length > 0) {
+        const mid = Math.floor(duraciones.length / 2);
+        const mediana = duraciones.length % 2 === 0
+          ? (duraciones[mid - 1] + duraciones[mid]) / 2
+          : duraciones[mid];
+        const promedio = duraciones.reduce((a, b) => a + b, 0) / duraciones.length;
+        medianaTxt = formatDuracion(mediana);
+        promedioTxt = formatDuracion(promedio);
+      }
+
+      const kpiDemora = document.getElementById("kpi-demora");
+      kpiDemora.innerHTML = `
+        <button type="button" class="kpi-card" id="btn-demora-mediana">
+          <span class="kpi-label">Mediana</span>
+          <span class="kpi-value" style="font-size:22px;">${medianaTxt}</span>
+        </button>
+        <button type="button" class="kpi-card" id="btn-demora-promedio">
+          <span class="kpi-label">Promedio</span>
+          <span class="kpi-value" style="font-size:22px;">${promedioTxt}</span>
+        </button>
+      `;
+
+      const abrirCerrados = () => abrirLista(
+        "Tickets Cerrados (base de demora)",
+        "Tickets que el solicitante confirmó; su demora se mide desde la creación hasta confirmar.",
+        t => t.estado === "Cerrado"
+      );
+      document.getElementById("btn-demora-mediana").addEventListener("click", abrirCerrados);
+      document.getElementById("btn-demora-promedio").addEventListener("click", abrirCerrados);
+
+      document.getElementById("demora-resumen").textContent =
+        `Calculado sobre ${cerrados.length} tickets Cerrados (${cancelados.length} Cancelado excluido de la demora).`;
+    }
+
+    // Render: Lista detrás del número (F-14)
+    function abrirLista(titulo, subtitulo, filtroFn) {
+      clearFeedback();
+      listaContexto = { titulo, subtitulo, filtroFn };
+      renderLista();
+      mostrarVista("lista");
+    }
+
+    function renderLista() {
+      document.getElementById("lista-crumb").textContent = listaContexto.titulo;
+      document.getElementById("h-lista").textContent = listaContexto.titulo;
+      document.getElementById("lista-subtitulo").textContent = listaContexto.subtitulo;
+
+      const items = tickets
+        .filter(listaContexto.filtroFn)
+        .sort((a, b) => (ORDEN_ESTADOS[a.estado] - ORDEN_ESTADOS[b.estado]) || a.creadoEn.localeCompare(b.creadoEn));
+
+      const tbody = document.getElementById("tabla-lista");
+      tbody.innerHTML = "";
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-helper);">No hay tickets en este grupo.</td></tr>`;
+        return;
+      }
+
+      items.forEach(t => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><button type="button" class="link-btn" data-open="${t.id}"><strong>${t.id}</strong></button></td>
+          <td><button type="button" class="link-btn" data-open="${t.id}">${t.titulo}</button></td>
+          <td>${t.categoria}</td>
+          <td>${tagHtml(t.estado)}</td>
+          <td>${t.responsable || '<span style="color:var(--text-helper);">Sin asignar</span>'}</td>
+          <td>${formatFecha(t.creadoEn)}</td>
+        `;
+        tr.querySelectorAll("[data-open]").forEach(b =>
+          b.addEventListener("click", () => abrirDetalle(t.id, "lista"))
+        );
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render: Cola completa (F-06)
+    function renderCola() {
+      const items = [...tickets].sort(
+        (a, b) => (ORDEN_ESTADOS[a.estado] - ORDEN_ESTADOS[b.estado]) || a.creadoEn.localeCompare(b.creadoEn)
+      );
+      const tbody = document.getElementById("tabla-cola");
+      tbody.innerHTML = "";
+      items.forEach(t => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><button type="button" class="link-btn" data-open="${t.id}"><strong>${t.id}</strong></button></td>
+          <td><button type="button" class="link-btn" data-open="${t.id}">${t.titulo}</button></td>
+          <td>${t.categoria} <span style="color:var(--text-helper);">(${t.tipoItil})</span></td>
+          <td>${tagHtml(t.estado)}</td>
+          <td>${t.responsable || '<span style="color:var(--text-helper);">Sin asignar</span>'}</td>
+          <td>${formatFecha(t.creadoEn)}</td>
+        `;
+        tr.querySelectorAll("[data-open]").forEach(b =>
+          b.addEventListener("click", () => abrirDetalle(t.id, "cola"))
+        );
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render: Detalle, historial y acciones (F-04, F-11, F-07, F-09, F-10)
+    function abrirDetalle(id, origen) {
+      clearFeedback();
+      ticketActualId = id;
+      origenDetalle = origen;
+      renderDetalle();
+      mostrarVista("detalle");
+    }
+
+    function renderDetalle() {
+      const t = tickets.find(x => x.id === ticketActualId);
+      if (!t) return;
+
+      document.getElementById("detalle-volver-link").textContent =
+        origenDetalle === "lista" ? `← Volver a "${listaContexto.titulo}"` :
+        origenDetalle === "cola" ? "← Volver a la cola" : "← Volver al dashboard";
+      document.getElementById("detalle-crumb").textContent = t.id;
+      document.getElementById("h-detalle").textContent = `${t.id} · ${t.titulo}`;
+      document.getElementById("detalle-tag").innerHTML = tagHtml(t.estado);
+
+      document.getElementById("detalle-meta").innerHTML = `
+        <dt>Solicitante</dt><dd>${t.solicitante}</dd>
+        <dt>Categoría</dt><dd>${t.categoria}</dd>
+        <dt>Tipo ITIL</dt><dd>${t.tipoItil} <span style="color:var(--text-helper);">(derivado)</span></dd>
+        <dt>Responsable</dt><dd><strong>${t.responsable || "Sin asignar"}</strong></dd>
+        <dt>Creado el</dt><dd>${formatFecha(t.creadoEn)}</dd>
+      `;
+      document.getElementById("detalle-desc").textContent = t.descripcion;
+
+      // Historial (en orden cronológico)
+      const ol = document.getElementById("detalle-historial");
+      ol.innerHTML = "";
+      t.eventos.forEach(ev => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="event-head">${ev.accion} · ${ev.quien}</div>
+          <div class="event-meta">${formatFecha(ev.cuando)}</div>
+          <div class="event-detail">Estado: ${ev.estadoAntes} → ${ev.estadoDespues} · Responsable: ${ev.respAntes} → ${ev.respDespues}</div>
+          ${ev.nota ? `<div class="event-note">${ev.nota}</div>` : ""}
+        `;
+        ol.appendChild(li);
+      });
+
+      // Acciones de agente (D-13, D-14, D-15)
+      document.getElementById("acciones-agente-activo").textContent = `Actuando como: ${agenteActivo} (Agente)`;
+      const box = document.getElementById("detalle-acciones");
+      box.innerHTML = "";
+
+      if (t.estado === "Cerrado" || t.estado === "Cancelado") {
+        box.innerHTML = `<p class="helper">Estado final (${t.estado}). No admite cambios; si el problema vuelve, el solicitante crea un ticket nuevo.</p>`;
+        return;
+      }
+
+      // 1. Reasignar (disponible en Abierto, En progreso, Esperando confirmación)
+      const formReasignar = document.createElement("form");
+      formReasignar.className = "action-form";
+      formReasignar.style.borderTop = "none";
+      formReasignar.style.paddingTop = "0";
+      const opciones = AGENTES.map(a => `<option value="${a}" ${a === t.responsable ? "selected" : ""}>${a}</option>`).join("");
+      formReasignar.innerHTML = `
+        <label for="sel-reasignar">Reasignar responsable (F-11)</label>
+        <select id="sel-reasignar">${opciones}</select>
+        <button type="submit" class="btn btn-primary">Reasignar</button>
+      `;
+      formReasignar.addEventListener("submit", e => {
+        e.preventDefault();
+        const destino = document.getElementById("sel-reasignar").value;
+        if (destino === t.responsable) {
+          showFeedback(`${destino} ya es el responsable de ${t.id}.`, true);
+          return;
+        }
+        const antes = t.responsable || "Sin asignar";
+        t.responsable = destino;
+        t.eventos.push({
+          cuando: ahoraIso(),
+          quien: agenteActivo,
+          accion: "Reasignar",
+          estadoAntes: t.estado,
+          estadoDespues: t.estado,
+          respAntes: antes,
+          respDespues: destino,
+          nota: ""
+        });
+        renderDetalle();
+        renderDashboard();
+        showFeedback(`Ticket ${t.id} reasignado a ${destino}. El dashboard se actualizó.`);
+      });
+      box.appendChild(formReasignar);
+
+      // 2. Tomar (solo en Abierto)
+      if (t.estado === "Abierto") {
+        const divTomar = document.createElement("div");
+        divTomar.className = "action-form";
+        divTomar.innerHTML = `<button type="button" class="btn btn-secondary" id="btn-tomar">Tomar ticket (pasar a En progreso)</button>`;
+        divTomar.querySelector("#btn-tomar").addEventListener("click", () => {
+          const antes = t.responsable || "Sin asignar";
+          t.estado = "En progreso";
+          t.responsable = agenteActivo;
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: agenteActivo,
+            accion: "Tomar",
+            estadoAntes: "Abierto",
+            estadoDespues: "En progreso",
+            respAntes: antes,
+            respDespues: agenteActivo,
+            nota: ""
+          });
+          renderDetalle();
+          renderDashboard();
+          showFeedback(`Ticket ${t.id} tomado por ${agenteActivo} (En progreso).`);
+        });
+        box.appendChild(divTomar);
+      }
+
+      // 3. Resolver con nota y Soltar (solo en En progreso)
+      if (t.estado === "En progreso") {
+        const formResolver = document.createElement("form");
+        formResolver.className = "action-form";
+        formResolver.innerHTML = `
+          <label for="txt-resolucion">Resolver ticket (nota obligatoria)</label>
+          <textarea id="txt-resolucion" required placeholder="Describe qué se hizo para resolverlo..."></textarea>
+          <button type="submit" class="btn btn-secondary">Resolver (Esperando confirmación)</button>
+        `;
+        formResolver.addEventListener("submit", e => {
+          e.preventDefault();
+          const nota = document.getElementById("txt-resolucion").value.trim();
+          if (!nota) return;
+          // D-13: si resuelve otro agente, primero se reasigna a él (dos eventos)
+          if (t.responsable !== agenteActivo) {
+            const respAnterior = t.responsable || "Sin asignar";
+            t.responsable = agenteActivo;
+            t.eventos.push({
+              cuando: ahoraIso(),
+              quien: agenteActivo,
+              accion: "Reasignar",
+              estadoAntes: "En progreso",
+              estadoDespues: "En progreso",
+              respAntes: respAnterior,
+              respDespues: agenteActivo,
+              nota: "Reasignación automática al resolver otro agente."
+            });
+          }
+          t.estado = "Esperando confirmación";
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: agenteActivo,
+            accion: "Resolver",
+            estadoAntes: "En progreso",
+            estadoDespues: "Esperando confirmación",
+            respAntes: t.responsable,
+            respDespues: t.responsable,
+            nota
+          });
+          renderDetalle();
+          renderDashboard();
+          showFeedback(`Ticket ${t.id} marcado como Esperando confirmación.`);
+        });
+        box.appendChild(formResolver);
+
+        const divSoltar = document.createElement("div");
+        divSoltar.className = "action-form";
+        divSoltar.innerHTML = `<button type="button" class="btn btn-ghost" id="btn-soltar">Soltar (devolver a Abierto sin responsable)</button>`;
+        divSoltar.querySelector("#btn-soltar").addEventListener("click", () => {
+          const antes = t.responsable || "Sin asignar";
+          t.estado = "Abierto";
+          t.responsable = null;
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: agenteActivo,
+            accion: "Soltar",
+            estadoAntes: "En progreso",
+            estadoDespues: "Abierto",
+            respAntes: antes,
+            respDespues: "Sin asignar",
+            nota: ""
+          });
+          renderDetalle();
+          renderDashboard();
+          showFeedback(`Ticket ${t.id} devuelto a Abierto sin responsable.`);
+        });
+        box.appendChild(divSoltar);
+      }
+
+      // 4. Cancelar con motivo (en Abierto o En progreso)
+      if (t.estado === "Abierto" || t.estado === "En progreso") {
+        const formCancelar = document.createElement("form");
+        formCancelar.className = "action-form";
+        formCancelar.innerHTML = `
+          <label for="txt-cancelar">Cancelar ticket (motivo obligatorio)</label>
+          <input type="text" id="txt-cancelar" required placeholder="Ej.: Duplicado de otro ticket">
+          <button type="submit" class="btn btn-danger">Cancelar ticket</button>
+        `;
+        formCancelar.addEventListener("submit", e => {
+          e.preventDefault();
+          const motivo = document.getElementById("txt-cancelar").value.trim();
+          if (!motivo) return;
+          const estadoAntes = t.estado;
+          const respAntes = t.responsable || "Sin asignar";
+          t.estado = "Cancelado";
+          t.eventos.push({
+            cuando: ahoraIso(),
+            quien: agenteActivo,
+            accion: "Cancelar",
+            estadoAntes,
+            estadoDespues: "Cancelado",
+            respAntes,
+            respDespues: t.responsable || "Sin asignar",
+            nota: motivo
+          });
+          renderDetalle();
+          renderDashboard();
+          showFeedback(`Ticket ${t.id} cancelado.`);
+        });
+        box.appendChild(formCancelar);
+      }
+    }
+
+    // Eventos globales de navegación
+    document.getElementById("nav-dashboard").addEventListener("click", () => {
+      clearFeedback();
+      renderDashboard();
+      mostrarVista("dashboard");
+    });
+
+    document.getElementById("nav-cola").addEventListener("click", () => {
+      clearFeedback();
+      renderCola();
+      mostrarVista("cola");
+    });
+
+    document.getElementById("back-to-dashboard").addEventListener("click", () => {
+      clearFeedback();
+      renderDashboard();
+      mostrarVista("dashboard");
+    });
+
+    document.getElementById("btn-volver-dashboard").addEventListener("click", () => {
+      clearFeedback();
+      renderDashboard();
+      mostrarVista("dashboard");
+    });
+
+    document.getElementById("detalle-volver-link").addEventListener("click", () => {
+      clearFeedback();
+      if (origenDetalle === "lista") {
+        renderLista();
+        mostrarVista("lista");
+      } else if (origenDetalle === "cola") {
+        renderCola();
+        mostrarVista("cola");
+      } else {
+        renderDashboard();
+        mostrarVista("dashboard");
+      }
+    });
+
+    document.getElementById("user-select").addEventListener("change", e => {
+      agenteActivo = e.target.value;
+      if (vistaActual === "detalle") renderDetalle();
+      showFeedback(`Ahora estás actuando como ${agenteActivo} (Agente).`);
+    });
+
+    document.getElementById("toggle-trace").addEventListener("click", e => {
+      const hidden = document.body.classList.toggle("hide-trace");
+      e.target.textContent = hidden ? "Mostrar rótulos" : "Ocultar rótulos";
+    });
+
+    // Inicialización
+    renderDashboard();
+  </script>
+</body>
+</html>

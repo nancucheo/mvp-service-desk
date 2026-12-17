@@ -36,4 +36,6 @@ Pruebas: `make lint test acceptance`. Los demás comandos: `make help`.
 
 ## Estado
 
-[Pendiente] URL del despliegue, qué se construyó y qué quedó fuera.
+- **Construido (Olas 1 a 3):** acceso simulado («Entrar como» con perfiles solicitante y agente y cookie `HttpOnly`), creación de tickets con catálogo de 7 categorías ITIL y plantillas precargadas, cola de tickets ordenada por estado y antigüedad, detalle del ticket con historial de eventos inmutables, acción **Tomar** (`Abierto` → `En progreso` con concurrencia optimista) y vista **Mis tickets** para solicitantes. Verificado con `make lint test acceptance` (40 pruebas en verde).
+- **Fuera por corte de tiempo (Olas 4 a 6):** acciones *Resolver*, *Confirmar*/*Rechazar*, *Soltar*, *Cancelar*, *Reasignar* y el *Dashboard de métricas*. Están definidos en [docs/DECISIONS.md](docs/DECISIONS.md), planificados en [specs-v1.md](docs/mvps/MVP01-tickets-de-soporte/specs-v1.md) y navegables en el [prototipo HTML v1](docs/mvps/MVP01-tickets-de-soporte/prototipo-v1/README.md).
+- **Despliegue:** ejecución local en Docker (`make up`) emulando Cloudflare Workers y D1; el despliegue productivo quedó como opcional según el enunciado.

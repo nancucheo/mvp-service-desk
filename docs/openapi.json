@@ -236,6 +236,57 @@
       }
     },
     "/api/tickets": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lista la cola completa de tickets (solo agentes)",
+        "operationId": "get_tickets_api_tickets_get",
+        "parameters": [
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketSalida"
+                  },
+                  "title": "Response Get Tickets Api Tickets Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "tickets"
@@ -293,10 +344,84 @@
           }
         }
       }
+    },
+    "/api/tickets/{ticket_id}": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Obtiene el detalle de un ticket y su historial de eventos",
+        "operationId": "get_ticket_detalle_api_tickets__ticket_id__get",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Ticket Id"
+            }
+          },
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetalleSalida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Accion": {
+        "type": "string",
+        "enum": [
+          "crear",
+          "tomar",
+          "soltar",
+          "reasignar",
+          "resolver",
+          "confirmar",
+          "rechazar",
+          "cancelar"
+        ],
+        "title": "Accion",
+        "description": "Acciones de la máquina de estados (ADR-003)."
+      },
       "CategoriaSalida": {
         "properties": {
           "id": {
@@ -383,6 +508,83 @@
         "title": "Estado",
         "description": "Estados del ticket (ADR-003)."
       },
+      "EventoTicketSalida": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "accion": {
+            "$ref": "#/components/schemas/Accion"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/UsuarioResumen"
+          },
+          "estado_anterior": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estado_nuevo": {
+            "$ref": "#/components/schemas/Estado"
+          },
+          "responsable_anterior": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsuarioResumen"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsable_nuevo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsuarioResumen"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "ocurrido_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ocurrido En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "accion",
+          "actor",
+          "estado_anterior",
+          "estado_nuevo",
+          "responsable_anterior",
+          "responsable_nuevo",
+          "nota",
+          "ocurrido_en"
+        ],
+        "title": "EventoTicketSalida",
+        "description": "Evento inmutable del historial de un ticket (ADR-004)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -438,6 +640,83 @@
         ],
         "title": "Salud",
         "description": "Estado de la API: `pass` si todos los chequeos pasan."
+      },
+      "TicketDetalleSalida": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "categoria_id": {
+            "type": "string",
+            "title": "Categoria Id"
+          },
+          "tipo_itil": {
+            "$ref": "#/components/schemas/TipoItil"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/Estado"
+          },
+          "solicitante": {
+            "$ref": "#/components/schemas/UsuarioResumen"
+          },
+          "responsable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsuarioResumen"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado En"
+          },
+          "actualizado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizado En"
+          },
+          "categoria_nombre": {
+            "type": "string",
+            "title": "Categoria Nombre"
+          },
+          "eventos": {
+            "items": {
+              "$ref": "#/components/schemas/EventoTicketSalida"
+            },
+            "type": "array",
+            "title": "Eventos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "descripcion",
+          "categoria_id",
+          "tipo_itil",
+          "estado",
+          "solicitante",
+          "responsable",
+          "creado_en",
+          "actualizado_en",
+          "categoria_nombre",
+          "eventos"
+        ],
+        "title": "TicketDetalleSalida",
+        "description": "Detalle de un ticket con el nombre de categoría y su historial (F-04)."
       },
       "TicketNuevo": {
         "properties": {

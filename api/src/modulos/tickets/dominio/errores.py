@@ -16,3 +16,11 @@ class PermisoTicketError(Exception):
     def __init__(self, mensaje: str) -> None:
         super().__init__(mensaje)
         self.mensaje = mensaje
+
+
+class TicketNoEncontradoError(Exception):
+    """El ticket no existe o no es visible para la persona."""
+
+    def __init__(self, ticket_id: int) -> None:
+        super().__init__(f"Ticket no encontrado: {ticket_id}")
+        self.ticket_id = ticket_id

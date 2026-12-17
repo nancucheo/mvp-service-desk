@@ -5,8 +5,12 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
-from modulos.tickets.dominio.errores import PermisoTicketError, ValidacionTicketError
-from modulos.tickets.dominio.permisos import puede_crear
+from modulos.tickets.dominio.errores import (
+    PermisoTicketError,
+    TicketNoEncontradoError,
+    ValidacionTicketError,
+)
+from modulos.tickets.dominio.permisos import puede_crear, puede_ver_cola, puede_ver_ticket
 
 LARGO_MAX_TITULO = 120
 LARGO_MAX_DESCRIPCION = 4000
@@ -84,6 +88,24 @@ class EventoTicket:
     responsable_nuevo_id: str | None
     nota: str | None
     ocurrido_en: datetime
+    id: int | None = None
+
+
+@dataclass(frozen=True)
+class DetalleDeTicket:
+    """Ticket junto con el nombre de su categoría y su historial cronológico."""
+
+    ticket: Ticket
+    categoria_nombre: str
+    eventos: list[EventoTicket]
+
+
+@dataclass(frozen=True)
+class ActorConsulta:
+    """Identidad y perfil de quien consulta un ticket."""
+
+    usuario_id: str
+    perfil: str
 
 
 @dataclass(frozen=True)
@@ -112,6 +134,10 @@ class RepositorioDeTickets(Protocol):
     async def obtener_categoria(self, categoria_id: str) -> Categoria | None: ...
 
     async def crear(self, ticket: Ticket, evento: EventoTicket) -> Ticket: ...
+
+    async def listar_tickets(self) -> list[Ticket]: ...
+
+    async def obtener_detalle(self, ticket_id: int) -> DetalleDeTicket | None: ...
 
 
 def _validar_texto(valor: str, campo: str, maximo: int) -> str:
@@ -163,18 +189,23 @@ def crear_ticket(
 
 __all__ = [
     "Accion",
+    "ActorConsulta",
     "ActorCreacion",
     "Categoria",
-    "PermisoTicketError",
-    "ValidacionTicketError",
+    "DetalleDeTicket",
     "Estado",
     "EventoTicket",
     "LARGO_MAX_DESCRIPCION",
     "LARGO_MAX_TITULO",
+    "PermisoTicketError",
     "RepositorioDeTickets",
     "SolicitudDeTicket",
     "Ticket",
+    "TicketNoEncontradoError",
     "TipoItil",
+    "ValidacionTicketError",
     "crear_ticket",
     "puede_crear",
+    "puede_ver_cola",
+    "puede_ver_ticket",
 ]

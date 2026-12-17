@@ -48,3 +48,35 @@ casos:
     cuerpo: null
     esperado: 200
     porque: La lista de usuarios de ejemplo es pública para poder entrar (ADR-006)
+
+  - id: CP-06
+    persona: null
+    metodo: GET
+    ruta: /api/tickets
+    cuerpo: null
+    esperado: 401
+    porque: Sin sesión no se puede consultar la cola de tickets (ADR-002, ADR-006)
+
+  - id: CP-07
+    persona: maria
+    metodo: GET
+    ruta: /api/tickets
+    cuerpo: null
+    esperado: 403
+    porque: Solo un agente puede ver la cola de todos los tickets (F-06, ADR-002)
+
+  - id: CP-08
+    persona: pedro
+    metodo: GET
+    ruta: /api/tickets
+    cuerpo: null
+    esperado: 200
+    porque: Un agente puede consultar la cola completa de tickets (F-06)
+
+  - id: CP-09
+    persona: null
+    metodo: GET
+    ruta: /api/tickets/1
+    cuerpo: null
+    esperado: 401
+    porque: Sin sesión no se puede ver el detalle de un ticket (ADR-002, ADR-006)

@@ -1,5 +1,6 @@
+import type { Perfil } from '../../acceso'
 import { ErrorApi } from '../../../plataforma/api'
-import { useDetalleTicket } from '../consultas'
+import { useDetalleTicket, useTomarTicket } from '../consultas'
 import type { AccionTicket, EstadoTicket, TipoItil } from '../tipos'
 
 const ETIQUETA_ESTADO: Record<EstadoTicket, string> = {
@@ -39,11 +40,13 @@ function formatearFecha(iso: string): string {
 
 interface Props {
   ticketId: number
+  perfil: Perfil
   alVolver: () => void
 }
 
-export function DetalleTicket({ ticketId, alVolver }: Props) {
+export function DetalleTicket({ ticketId, perfil, alVolver }: Props) {
   const detalle = useDetalleTicket(ticketId)
+  const tomar = useTomarTicket()
 
   if (detalle.isPending) {
     return <p>Cargando detalle del ticket…</p>
@@ -89,6 +92,20 @@ export function DetalleTicket({ ticketId, alVolver }: Props) {
         <h3>Descripción</h3>
         <p>{ticket.descripcion}</p>
       </div>
+
+      {perfil === 'agente' && ticket.estado === 'abierto' && (
+        <div className="acciones-detalle">
+          <button
+            type="button"
+            className="boton-primario"
+            disabled={tomar.isPending}
+            onClick={() => tomar.mutate(ticket.id)}
+          >
+            {tomar.isPending ? 'Tomando…' : 'Tomar'}
+          </button>
+          {tomar.isError && <p className="alerta-error">{tomar.error.message}</p>}
+        </div>
+      )}
 
       <section aria-label="Historial" className="historial">
         <h3>Historial</h3>

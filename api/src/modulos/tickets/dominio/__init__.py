@@ -1,16 +1,23 @@
 """Entidades, enumeraciones, puerto y reglas de creación de tickets (Python puro)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
 from modulos.tickets.dominio.errores import (
+    ConflictoDeEstadoError,
     PermisoTicketError,
     TicketNoEncontradoError,
     ValidacionTicketError,
 )
-from modulos.tickets.dominio.permisos import puede_crear, puede_ver_cola, puede_ver_ticket
+from modulos.tickets.dominio.permisos import (
+    puede_crear,
+    puede_tomar,
+    puede_ver_cola,
+    puede_ver_mis_tickets,
+    puede_ver_ticket,
+)
 
 LARGO_MAX_TITULO = 120
 LARGO_MAX_DESCRIPCION = 4000
@@ -109,6 +116,15 @@ class ActorConsulta:
 
 
 @dataclass(frozen=True)
+class ActorAccion:
+    """Quién ejecuta una transición y en qué momento."""
+
+    usuario_id: str
+    perfil: str
+    ahora: datetime
+
+
+@dataclass(frozen=True)
 class SolicitudDeTicket:
     """Datos de entrada para crear un ticket."""
 
@@ -137,7 +153,11 @@ class RepositorioDeTickets(Protocol):
 
     async def listar_tickets(self) -> list[Ticket]: ...
 
+    async def listar_por_solicitante(self, solicitante_id: str) -> list[Ticket]: ...
+
     async def obtener_detalle(self, ticket_id: int) -> DetalleDeTicket | None: ...
+
+    async def actualizar_con_evento(self, ticket: Ticket, evento: EventoTicket) -> Ticket: ...
 
 
 def _validar_texto(valor: str, campo: str, maximo: int) -> str:
@@ -187,11 +207,40 @@ def crear_ticket(
     return ticket, evento
 
 
+def tomar_ticket(ticket: Ticket, actor: ActorAccion) -> tuple[Ticket, EventoTicket]:
+    """Transición Abierto → En progreso, asignando al agente como responsable (ADR-003)."""
+    if not puede_tomar(actor.perfil):
+        raise PermisoTicketError("Solo un agente puede tomar un ticket.")
+    if ticket.estado != Estado.ABIERTO:
+        raise ConflictoDeEstadoError("Solo se pueden tomar tickets en estado Abierto.")
+    actualizado = replace(
+        ticket,
+        estado=Estado.EN_PROGRESO,
+        responsable_id=actor.usuario_id,
+        actualizado_en=actor.ahora,
+        version=ticket.version + 1,
+    )
+    evento = EventoTicket(
+        ticket_id=ticket.id,
+        actor_id=actor.usuario_id,
+        accion=Accion.TOMAR,
+        estado_anterior=ticket.estado,
+        estado_nuevo=Estado.EN_PROGRESO,
+        responsable_anterior_id=ticket.responsable_id,
+        responsable_nuevo_id=actor.usuario_id,
+        nota=None,
+        ocurrido_en=actor.ahora,
+    )
+    return actualizado, evento
+
+
 __all__ = [
     "Accion",
+    "ActorAccion",
     "ActorConsulta",
     "ActorCreacion",
     "Categoria",
+    "ConflictoDeEstadoError",
     "DetalleDeTicket",
     "Estado",
     "EventoTicket",
@@ -206,6 +255,9 @@ __all__ = [
     "ValidacionTicketError",
     "crear_ticket",
     "puede_crear",
+    "puede_tomar",
     "puede_ver_cola",
+    "puede_ver_mis_tickets",
     "puede_ver_ticket",
+    "tomar_ticket",
 ]

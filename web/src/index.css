@@ -227,3 +227,22 @@ body {
 .nota-evento {
   margin: 6px 0 0;
 }
+
+.seccion-espaciada {
+  margin-top: 24px;
+}
+
+.acciones-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.boton-chico {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.acciones-detalle {
+  margin-bottom: 24px;
+}

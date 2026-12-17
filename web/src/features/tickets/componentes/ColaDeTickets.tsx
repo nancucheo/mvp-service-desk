@@ -1,5 +1,5 @@
 import { ErrorApi } from '../../../plataforma/api'
-import { useColaDeTickets } from '../consultas'
+import { useColaDeTickets, useTomarTicket } from '../consultas'
 import type { EstadoTicket, TipoItil } from '../tipos'
 
 const ETIQUETA_ESTADO: Record<EstadoTicket, string> = {
@@ -32,6 +32,7 @@ interface Props {
 
 export function ColaDeTickets({ alSeleccionar }: Props) {
   const cola = useColaDeTickets()
+  const tomar = useTomarTicket()
 
   if (cola.isPending) {
     return <p>Cargando cola de tickets…</p>
@@ -53,6 +54,11 @@ export function ColaDeTickets({ alSeleccionar }: Props) {
 
   return (
     <div className="tabla-contenedor">
+      {tomar.isError && (
+        <div role="alert" className="alerta-error">
+          <p>{tomar.error.message}</p>
+        </div>
+      )}
       <table className="tabla-cola">
         <thead>
           <tr>
@@ -79,13 +85,25 @@ export function ColaDeTickets({ alSeleccionar }: Props) {
               <td>{ticket.responsable ? ticket.responsable.nombre : 'Sin asignar'}</td>
               <td>{formatearFecha(ticket.creado_en)}</td>
               <td>
-                <button
-                  type="button"
-                  className="boton-enlace"
-                  onClick={() => alSeleccionar(ticket.id)}
-                >
-                  Ver detalle
-                </button>
+                <div className="acciones-fila">
+                  {ticket.estado === 'abierto' && (
+                    <button
+                      type="button"
+                      className="boton-primario boton-chico"
+                      disabled={tomar.isPending}
+                      onClick={() => tomar.mutate(ticket.id)}
+                    >
+                      Tomar
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="boton-enlace"
+                    onClick={() => alSeleccionar(ticket.id)}
+                  >
+                    Ver detalle
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

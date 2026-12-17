@@ -80,3 +80,43 @@ casos:
     cuerpo: null
     esperado: 401
     porque: Sin sesión no se puede ver el detalle de un ticket (ADR-002, ADR-006)
+
+  - id: CP-10
+    persona: null
+    metodo: GET
+    ruta: /api/mis-tickets
+    cuerpo: null
+    esperado: 401
+    porque: Sin sesión no se puede consultar Mis tickets (ADR-002, ADR-006)
+
+  - id: CP-11
+    persona: pedro
+    metodo: GET
+    ruta: /api/mis-tickets
+    cuerpo: null
+    esperado: 403
+    porque: Solo un solicitante consulta Mis tickets (F-03, ADR-002)
+
+  - id: CP-12
+    persona: maria
+    metodo: GET
+    ruta: /api/mis-tickets
+    cuerpo: null
+    esperado: 200
+    porque: Un solicitante puede consultar sus propios tickets (F-03)
+
+  - id: CP-13
+    persona: null
+    metodo: POST
+    ruta: /api/tickets/1/tomar
+    cuerpo: null
+    esperado: 401
+    porque: Sin sesión no se puede tomar un ticket (ADR-002, ADR-006)
+
+  - id: CP-14
+    persona: maria
+    metodo: POST
+    ruta: /api/tickets/1/tomar
+    cuerpo: null
+    esperado: 403
+    porque: Solo un agente puede ejecutar Tomar (F-07, ADR-003)

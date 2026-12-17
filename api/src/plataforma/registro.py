@@ -12,6 +12,7 @@ CAMPOS_PERMITIDOS = frozenset(
         "level",
         "message",
         "ocurrencia.id",
+        "request.id",
         "http.request.method",
         "url.path",
         "http.response.status_code",

@@ -7,9 +7,14 @@ llega su change de OpenSpec.
 
 from fastapi import FastAPI
 
+from modulos.identidad import router as router_identidad
+from modulos.tickets import router as router_tickets
 from plataforma.aplicacion import crear_base
 
 
 def crear_app() -> FastAPI:
     """La app completa: la base de la plataforma más las rutas de los módulos."""
-    return crear_base()
+    app = crear_base()
+    app.include_router(router_identidad)
+    app.include_router(router_tickets)
+    return app

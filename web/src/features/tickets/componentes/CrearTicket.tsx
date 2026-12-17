@@ -28,7 +28,11 @@ function formatearFecha(iso: string): string {
   return Number.isNaN(fecha.getTime()) ? iso : FORMATO_FECHA.format(fecha)
 }
 
-export function CrearTicket() {
+interface Props {
+  alVerDetalle?: (ticketId: number) => void
+}
+
+export function CrearTicket({ alVerDetalle }: Props) {
   const categorias = useCategorias()
   const crear = useCrearTicket()
 
@@ -98,6 +102,15 @@ export function CrearTicket() {
           <p className="texto-secundario">
             {ticketCreado.titulo} — Creado el {formatearFecha(ticketCreado.creado_en)}
           </p>
+          {alVerDetalle && (
+            <button
+              type="button"
+              className="boton-enlace"
+              onClick={() => alVerDetalle(ticketCreado.id)}
+            >
+              Ver detalle
+            </button>
+          )}
         </div>
       )}
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
 
@@ -12,17 +12,27 @@ from modulos.identidad import Usuario, UsuarioActualDep, UsuarioResumen, obtener
 from modulos.tickets.dominio import (
     LARGO_MAX_DESCRIPCION,
     LARGO_MAX_TITULO,
+    Accion,
+    ActorConsulta,
     ActorCreacion,
     Categoria,
-    PermisoTicketError,
-    ValidacionTicketError,
+    DetalleDeTicket,
     Estado,
+    EventoTicket,
+    PermisoTicketError,
     SolicitudDeTicket,
     Ticket,
+    TicketNoEncontradoError,
     TipoItil,
+    ValidacionTicketError,
 )
 from modulos.tickets.repositorio import RepositorioD1DeTickets
-from modulos.tickets.servicio import crear_ticket_servicio, listar_categorias
+from modulos.tickets.servicio import (
+    crear_ticket_servicio,
+    listar_categorias,
+    listar_cola_servicio,
+    obtener_detalle_servicio,
+)
 from plataforma.d1 import BaseDeDatos
 from plataforma.dependencias import BaseDeDatosDep, RelojDep
 from plataforma.reloj import Reloj
@@ -75,6 +85,27 @@ class TicketSalida(BaseModel):
     actualizado_en: AwareDatetime
 
 
+class EventoTicketSalida(BaseModel):
+    """Evento inmutable del historial de un ticket (ADR-004)."""
+
+    id: int
+    accion: Accion
+    actor: UsuarioResumen
+    estado_anterior: Estado | None
+    estado_nuevo: Estado
+    responsable_anterior: UsuarioResumen | None
+    responsable_nuevo: UsuarioResumen | None
+    nota: str | None
+    ocurrido_en: AwareDatetime
+
+
+class TicketDetalleSalida(TicketSalida):
+    """Detalle de un ticket con el nombre de categoría y su historial (F-04)."""
+
+    categoria_nombre: str
+    eventos: list[EventoTicketSalida]
+
+
 @dataclass(frozen=True)
 class _ContextoTickets:
     db: BaseDeDatos
@@ -120,6 +151,38 @@ def _ticket_a_salida(ticket: Ticket, usuarios: dict[str, UsuarioResumen]) -> Tic
     )
 
 
+def _evento_a_salida(
+    evento: EventoTicket, usuarios: dict[str, UsuarioResumen]
+) -> EventoTicketSalida:
+    assert evento.id is not None  # noqa: S101 — todo evento leído de D1 tiene id
+    resp_ant = usuarios[evento.responsable_anterior_id] if evento.responsable_anterior_id else None
+    resp_nvo = usuarios[evento.responsable_nuevo_id] if evento.responsable_nuevo_id else None
+    return EventoTicketSalida(
+        id=evento.id,
+        accion=evento.accion,
+        actor=usuarios[evento.actor_id],
+        estado_anterior=evento.estado_anterior,
+        estado_nuevo=evento.estado_nuevo,
+        responsable_anterior=resp_ant,
+        responsable_nuevo=resp_nvo,
+        nota=evento.nota,
+        ocurrido_en=evento.ocurrido_en,
+    )
+
+
+def _ids_usuarios_detalle(detalle: DetalleDeTicket) -> list[str]:
+    ids = [detalle.ticket.solicitante_id]
+    if detalle.ticket.responsable_id:
+        ids.append(detalle.ticket.responsable_id)
+    for ev in detalle.eventos:
+        ids.append(ev.actor_id)
+        if ev.responsable_anterior_id:
+            ids.append(ev.responsable_anterior_id)
+        if ev.responsable_nuevo_id:
+            ids.append(ev.responsable_nuevo_id)
+    return ids
+
+
 @router.get(
     "/categorias",
     response_model=list[CategoriaSalida],
@@ -128,6 +191,52 @@ def _ticket_a_salida(ticket: Ticket, usuarios: dict[str, UsuarioResumen]) -> Tic
 async def get_categorias(ctx: ContextoTicketsDep) -> list[CategoriaSalida]:
     categorias = await listar_categorias(RepositorioD1DeTickets(ctx.db))
     return [_categoria_a_salida(c) for c in categorias]
+
+
+@router.get(
+    "/tickets",
+    response_model=list[TicketSalida],
+    summary="Lista la cola completa de tickets (solo agentes)",
+)
+async def get_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
+    try:
+        tickets = await listar_cola_servicio(
+            RepositorioD1DeTickets(ctx.db), str(ctx.usuario.perfil)
+        )
+    except PermisoTicketError as error:
+        raise HTTPException(status_code=HTTPStatus.FORBIDDEN, detail=str(error)) from error
+
+    ids = [t.solicitante_id for t in tickets] + [
+        t.responsable_id for t in tickets if t.responsable_id is not None
+    ]
+    usuarios = await obtener_resumenes_por_ids(ctx.db, ids)
+    return [_ticket_a_salida(t, usuarios) for t in tickets]
+
+
+@router.get(
+    "/tickets/{ticket_id}",
+    response_model=TicketDetalleSalida,
+    summary="Obtiene el detalle de un ticket y su historial de eventos",
+)
+async def get_ticket_detalle(
+    ticket_id: Annotated[int, Path(ge=1)],
+    ctx: ContextoTicketsDep,
+) -> TicketDetalleSalida:
+    actor = ActorConsulta(usuario_id=ctx.usuario.id, perfil=str(ctx.usuario.perfil))
+    try:
+        detalle = await obtener_detalle_servicio(RepositorioD1DeTickets(ctx.db), ticket_id, actor)
+    except TicketNoEncontradoError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND, detail="El ticket no existe."
+        ) from error
+
+    usuarios = await obtener_resumenes_por_ids(ctx.db, _ids_usuarios_detalle(detalle))
+    base = _ticket_a_salida(detalle.ticket, usuarios)
+    return TicketDetalleSalida(
+        **base.model_dump(),
+        categoria_nombre=detalle.categoria_nombre,
+        eventos=[_evento_a_salida(ev, usuarios) for ev in detalle.eventos],
+    )
 
 
 @router.post(

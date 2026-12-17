@@ -4,10 +4,23 @@ No consulta la tabla `usuario`: solo opera sobre `categoria`, `ticket` y `evento
 """
 
 from dataclasses import replace
+from datetime import datetime
 from typing import Any
 
-from modulos.tickets.dominio import Categoria, EventoTicket, Ticket, TipoItil
+from modulos.tickets.dominio import (
+    Accion,
+    Categoria,
+    DetalleDeTicket,
+    Estado,
+    EventoTicket,
+    Ticket,
+    TipoItil,
+)
 from plataforma.d1 import BaseDeDatos, a_python, formatear_utc
+
+
+def _parsear_utc(valor: str) -> datetime:
+    return datetime.fromisoformat(valor.replace("Z", "+00:00"))
 
 
 def _a_categoria(fila: dict[str, Any]) -> Categoria:
@@ -17,6 +30,42 @@ def _a_categoria(fila: dict[str, Any]) -> Categoria:
         tipo_itil=TipoItil(str(fila["tipo_itil"])),
         plantilla=str(fila["plantilla"]),
         orden=int(fila["orden"]),
+    )
+
+
+def _a_ticket(fila: dict[str, Any]) -> Ticket:
+    responsable = fila["responsable_id"]
+    return Ticket(
+        id=int(fila["id"]),
+        titulo=str(fila["titulo"]),
+        descripcion=str(fila["descripcion"]),
+        categoria_id=str(fila["categoria_id"]),
+        tipo_itil=TipoItil(str(fila["tipo_itil"])),
+        estado=Estado(str(fila["estado"])),
+        solicitante_id=str(fila["solicitante_id"]),
+        responsable_id=str(responsable) if responsable is not None else None,
+        creado_en=_parsear_utc(str(fila["creado_en"])),
+        actualizado_en=_parsear_utc(str(fila["actualizado_en"])),
+        version=int(fila["version"]),
+    )
+
+
+def _a_evento(fila: dict[str, Any]) -> EventoTicket:
+    est_ant = fila["estado_anterior"]
+    resp_ant = fila["responsable_anterior_id"]
+    resp_nvo = fila["responsable_nuevo_id"]
+    nota = fila["nota"]
+    return EventoTicket(
+        id=int(fila["id"]),
+        ticket_id=int(fila["ticket_id"]),
+        actor_id=str(fila["actor_id"]),
+        accion=Accion(str(fila["accion"])),
+        estado_anterior=Estado(str(est_ant)) if est_ant is not None else None,
+        estado_nuevo=Estado(str(fila["estado_nuevo"])),
+        responsable_anterior_id=str(resp_ant) if resp_ant is not None else None,
+        responsable_nuevo_id=str(resp_nvo) if resp_nvo is not None else None,
+        nota=str(nota) if nota is not None else None,
+        ocurrido_en=_parsear_utc(str(fila["ocurrido_en"])),
     )
 
 
@@ -77,3 +126,49 @@ class RepositorioD1DeTickets:
         resultados = a_python(await self._db.batch([stmt_ticket, stmt_evento]))
         ticket_id = int(resultados[0]["results"][0]["id"])
         return replace(ticket, id=ticket_id)
+
+    async def listar_tickets(self) -> list[Ticket]:
+        """Lista todos los tickets ordenados por estado operativo y antigüedad (F-06)."""
+        sql = (
+            "SELECT t.id, t.titulo, t.descripcion, t.categoria_id, c.tipo_itil, t.estado, "
+            "t.solicitante_id, t.responsable_id, t.creado_en, t.actualizado_en, t.version "
+            "FROM ticket t "
+            "JOIN categoria c ON c.id = t.categoria_id "
+            "ORDER BY CASE t.estado "
+            "WHEN 'abierto' THEN 1 "
+            "WHEN 'en_progreso' THEN 2 "
+            "WHEN 'esperando_confirmacion' THEN 3 "
+            "WHEN 'cerrado' THEN 4 "
+            "WHEN 'cancelado' THEN 5 "
+            "END, t.creado_en ASC, t.id ASC"
+        )
+        resultado = a_python(await self._db.prepare(sql).all())
+        filas: list[dict[str, Any]] = resultado.get("results", []) if resultado else []
+        return [_a_ticket(fila) for fila in filas]
+
+    async def obtener_detalle(self, ticket_id: int) -> DetalleDeTicket | None:
+        """Obtiene un ticket, el nombre de su categoría y su historial cronológico (F-04)."""
+        sql_ticket = (
+            "SELECT t.id, t.titulo, t.descripcion, t.categoria_id, c.nombre AS categoria_nombre, "
+            "c.tipo_itil, t.estado, t.solicitante_id, t.responsable_id, "
+            "t.creado_en, t.actualizado_en, t.version "
+            "FROM ticket t "
+            "JOIN categoria c ON c.id = t.categoria_id "
+            "WHERE t.id = ?"
+        )
+        fila_ticket = a_python(await self._db.prepare(sql_ticket).bind(ticket_id).first())
+        if not fila_ticket:
+            return None
+
+        sql_eventos = (
+            "SELECT id, ticket_id, actor_id, accion, estado_anterior, estado_nuevo, "
+            "responsable_anterior_id, responsable_nuevo_id, nota, ocurrido_en "
+            "FROM evento_ticket WHERE ticket_id = ? ORDER BY id ASC"
+        )
+        res_eventos = a_python(await self._db.prepare(sql_eventos).bind(ticket_id).all())
+        filas_ev: list[dict[str, Any]] = res_eventos.get("results", []) if res_eventos else []
+        return DetalleDeTicket(
+            ticket=_a_ticket(fila_ticket),
+            categoria_nombre=str(fila_ticket["categoria_nombre"]),
+            eventos=[_a_evento(f) for f in filas_ev],
+        )

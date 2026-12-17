@@ -7,6 +7,15 @@ export type EstadoTicket =
   | 'esperando_confirmacion'
   | 'cerrado'
   | 'cancelado'
+export type AccionTicket =
+  | 'crear'
+  | 'tomar'
+  | 'soltar'
+  | 'reasignar'
+  | 'resolver'
+  | 'confirmar'
+  | 'rechazar'
+  | 'cancelar'
 
 export interface Categoria {
   id: string
@@ -32,4 +41,21 @@ export interface Ticket {
   responsable: UsuarioResumen | null
   creado_en: string
   actualizado_en: string
+}
+
+export interface EventoTicket {
+  id: number
+  accion: AccionTicket
+  actor: UsuarioResumen
+  estado_anterior: EstadoTicket | null
+  estado_nuevo: EstadoTicket
+  responsable_anterior: UsuarioResumen | null
+  responsable_nuevo: UsuarioResumen | null
+  nota: string | null
+  ocurrido_en: string
+}
+
+export interface TicketDetalle extends Ticket {
+  categoria_nombre: string
+  eventos: EventoTicket[]
 }

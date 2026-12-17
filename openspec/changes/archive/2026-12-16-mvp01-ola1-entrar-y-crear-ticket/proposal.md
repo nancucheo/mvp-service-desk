@@ -44,8 +44,9 @@ Ninguna: no hay specs vigentes en `openspec/specs/`.
 - **Decisiones que toca:** ADR-002 (autenticación simulada y dos perfiles), ADR-003 (Crear: solo el
   solicitante; el ticket nace Abierto), ADR-004 (la creación deja su evento), ADR-001 (sin prioridad ni
   categorización automática). Del starter: ADR-ST-010, ADR-ST-011, ADR-ST-012, ADR-ST-013, ADR-ST-014,
-  ADR-ST-016. Registra ADR-006 (sesión simulada), ADR-007 (modelo de datos) y ADR-008 (nomenclatura,
-  nulos y vacíos), que valen para las seis olas.
+  ADR-ST-016. Registra ADR-006 (sesión simulada), ADR-007 (modelo de datos), ADR-008 (nomenclatura,
+  nulos y vacíos) y ADR-009 (correlación `X-Request-Id`/`usuario.id` y caché de catálogos), que valen
+  para las seis olas.
 - **Origen:** `docs/mvps/MVP01-tickets-de-soporte/MVP01-tickets-de-soporte-v1.md` (MVP01 v1, Cerrado) y
   `docs/mvps/MVP01-tickets-de-soporte/prototipo-v1/README.md` (pantallas `index.html` y
   `j01-conseguir-un-acceso.html` · Crear ticket).

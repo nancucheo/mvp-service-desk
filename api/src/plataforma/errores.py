@@ -61,12 +61,19 @@ class Problema:
 
 
 def _contexto(request: Request, problema: Problema) -> dict[str, Any]:
-    return {
+    datos: dict[str, Any] = {
         "ocurrencia__id": problema.ocurrencia,
         "http__request__method": request.method,
         "url__path": request.url.path,
         "http__response__status_code": problema.estado,
     }
+    request_id = getattr(request.state, "request_id", None)
+    if isinstance(request_id, str) and request_id:
+        datos["request__id"] = request_id
+    usuario_id = getattr(request.state, "usuario_id", None)
+    if isinstance(usuario_id, str) and usuario_id:
+        datos["usuario__id"] = usuario_id
+    return datos
 
 
 async def _error_http(request: Request, error: Exception) -> JSONResponse:

@@ -255,6 +255,25 @@ nunca una por fila. Así, si `identidad` cambia (login real, otro servicio), `ti
 - **Alternativa: JOIN directo con `usuario` desde `tickets`.** Más simple y una consulta menos, pero
   acopla `tickets` a una tabla de otro módulo, algo que import-linter no ve (ADR-ST-012).
 
+### 10. Correlación de requests (`X-Request-Id` y `usuario.id`) y caché de catálogos (ADR-009, Aceptada)
+
+Basado en [INV-006](../../../docs/research/INV-006-alta-concurrencia-workers-d1-y-sre.md):
+
+- **`usuario.id` en logs de error:** `UsuarioActualDep` guarda `request.state.usuario_id = usuario.id` al
+  autenticar y `_contexto()` en `plataforma/errores.py` lo lee con `getattr(request.state, "usuario_id",
+  None)` para pasarlo como `usuario__id` a `registrar()` (ya está en `CAMPOS_PERMITIDOS`, y `plataforma`
+  sigue sin importar `identidad`).
+- **`request.id` transversal:** un middleware en `plataforma/` propaga `X-Request-Id` entrante si cumple
+  formato seguro (ASCII alfanumérico/`-`/`_`, máx. 64 caracteres) o genera un UUID hex, lo guarda en
+  `request.state.request_id`, lo devuelve en `X-Request-Id` de cada respuesta y lo pasa como `request__id`
+  en `_contexto()`. Se agrega `"request.id"` a `CAMPOS_PERMITIDOS` en `plataforma/registro.py`.
+- **Caché de catálogos en el front:** las queries de TanStack Query para `GET /api/usuarios-de-ejemplo` y
+  `GET /api/categorias` usan `staleTime: 5 * 60 * 1000` (5 min), evitando viajes repetidos al hilo único
+  de D1 por datos sembrados que no cambian en la v1.
+
+Registrada como **ADR-009** en
+`docs/decisions/0009-correlacion-de-requests-y-cache-de-catalogos.md`.
+
 ## Contrato de la API (ola 1)
 
 Planificado, no generado: `docs/openapi.json` sale del código con `make openapi` y al aplicar tiene que
@@ -297,6 +316,7 @@ coincidir con esto. Errores en `application/problem+json` (ADR-ST-010); los 422 
 | ADR-007 | Migración `0001` con el DDL de la decisión 2 |
 | ADR-ST-012 | Módulos `identidad` y `tickets` con capas; `tickets` usa `identidad` solo por su `__init__.py` y no consulta su tabla (decisión 9) |
 | ADR-008 | Nombres según la tabla de nomenclatura; nulos y vacíos según la decisión 8 |
+| ADR-009 | Middleware `X-Request-Id` y `request.id` en lista blanca; `UsuarioActualDep` guarda `request.state.usuario_id`; `staleTime` de 5 min en catálogos del front |
 | ADR-ST-013 | Todo `async def`; repositorios que implementan un puerto; `batch()` para la escritura atómica |
 | ADR-ST-014 | `creado_en` y `ocurrido_en` en ISO 8601 UTC con `Z`, en un solo formato comprobado por `strftime` |
 | ADR-ST-016 | Sesión, categorías y creación con `useQuery`/`useMutation`; la mutación de sesión invalida `['acceso','sesion']` |

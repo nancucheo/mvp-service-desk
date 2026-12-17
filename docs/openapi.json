@@ -56,10 +56,275 @@
           }
         }
       }
+    },
+    "/api/usuarios-de-ejemplo": {
+      "get": {
+        "tags": [
+          "identidad"
+        ],
+        "summary": "Lista los usuarios de ejemplo de CoFake",
+        "operationId": "get_usuarios_de_ejemplo_api_usuarios_de_ejemplo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioDeEjemplo"
+                  },
+                  "type": "array",
+                  "title": "Response Get Usuarios De Ejemplo Api Usuarios De Ejemplo Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sesion": {
+      "post": {
+        "tags": [
+          "identidad"
+        ],
+        "summary": "Inicia sesión simulada como un usuario de ejemplo",
+        "operationId": "post_sesion_api_sesion_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntrarComo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioDeEjemplo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "identidad"
+        ],
+        "summary": "Devuelve el usuario actual de la sesión",
+        "operationId": "get_sesion_api_sesion_get",
+        "parameters": [
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioDeEjemplo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "identidad"
+        ],
+        "summary": "Cierra la sesión simulada borrando la cookie",
+        "operationId": "delete_sesion_api_sesion_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lista el catálogo de categorías en su orden",
+        "operationId": "get_categorias_api_categorias_get",
+        "parameters": [
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaSalida"
+                  },
+                  "title": "Response Get Categorias Api Categorias Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Crea un ticket nuevo (solo solicitantes)",
+        "operationId": "post_tickets_api_tickets_post",
+        "parameters": [
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSalida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CategoriaSalida": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "tipo_itil": {
+            "$ref": "#/components/schemas/TipoItil"
+          },
+          "plantilla": {
+            "type": "string",
+            "title": "Plantilla"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "tipo_itil",
+          "plantilla"
+        ],
+        "title": "CategoriaSalida",
+        "description": "Categoría del catálogo en lenguaje del solicitante."
+      },
       "Chequeo": {
         "properties": {
           "status": {
@@ -88,6 +353,57 @@
         ],
         "title": "Chequeo",
         "description": "El resultado de revisar un componente."
+      },
+      "EntrarComo": {
+        "properties": {
+          "usuario_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Usuario Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "usuario_id"
+        ],
+        "title": "EntrarComo",
+        "description": "Entrada para iniciar sesión simulada sin contraseña."
+      },
+      "Estado": {
+        "type": "string",
+        "enum": [
+          "abierto",
+          "en_progreso",
+          "esperando_confirmacion",
+          "cerrado",
+          "cancelado"
+        ],
+        "title": "Estado",
+        "description": "Estados del ticket (ADR-003)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Perfil": {
+        "type": "string",
+        "enum": [
+          "solicitante",
+          "agente"
+        ],
+        "title": "Perfil",
+        "description": "Perfiles del Service Desk (ADR-002)."
       },
       "Salud": {
         "properties": {
@@ -122,6 +438,192 @@
         ],
         "title": "Salud",
         "description": "Estado de la API: `pass` si todos los chequeos pasan."
+      },
+      "TicketNuevo": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Titulo"
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Descripcion"
+          },
+          "categoria_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Categoria Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titulo",
+          "descripcion",
+          "categoria_id"
+        ],
+        "title": "TicketNuevo",
+        "description": "Datos de entrada para crear un ticket (ADR-008)."
+      },
+      "TicketSalida": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "categoria_id": {
+            "type": "string",
+            "title": "Categoria Id"
+          },
+          "tipo_itil": {
+            "$ref": "#/components/schemas/TipoItil"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/Estado"
+          },
+          "solicitante": {
+            "$ref": "#/components/schemas/UsuarioResumen"
+          },
+          "responsable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsuarioResumen"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado En"
+          },
+          "actualizado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizado En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "descripcion",
+          "categoria_id",
+          "tipo_itil",
+          "estado",
+          "solicitante",
+          "responsable",
+          "creado_en",
+          "actualizado_en"
+        ],
+        "title": "TicketSalida",
+        "description": "Representación pública de un ticket."
+      },
+      "TipoItil": {
+        "type": "string",
+        "enum": [
+          "incidente",
+          "solicitud_de_servicio"
+        ],
+        "title": "TipoItil",
+        "description": "Tipo ITIL derivado de la categoría (S-03, S-04)."
+      },
+      "UsuarioDeEjemplo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "perfil"
+        ],
+        "title": "UsuarioDeEjemplo",
+        "description": "Usuario de ejemplo de CoFake."
+      },
+      "UsuarioResumen": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "title": "UsuarioResumen",
+        "description": "Resumen público de un usuario para respuestas de otros módulos."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

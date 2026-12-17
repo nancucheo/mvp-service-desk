@@ -41,6 +41,7 @@ que no falte ninguna.
 | [ADR-006](decisions/0006-sesion-simulada-con-cookie.md) | La sesión simulada es una cookie `HttpOnly` con el id del usuario de ejemplo | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisión 1 | 2026-12-16 19:55 |
 | [ADR-007](decisions/0007-modelo-de-datos-ticket-y-eventos.md) | El modelo de datos son cuatro tablas `STRICT` con restricciones: `usuario`, `categoria`, `ticket` y `evento_ticket` | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisiones 2, 3 y 9 | 2026-12-16 19:55 |
 | [ADR-008](decisions/0008-nomenclatura-en-espanol-y-nulos-en-todas-las-capas.md) | Los identificadores van en español con una sola convención en todas las capas, y la API trata igual `null` y ausente y nunca acepta textos vacíos | Aceptada | Diseño de `mvp01-ola1-entrar-y-crear-ticket` · decisión 8 | 2026-12-16 19:53 |
+| [ADR-009](decisions/0009-correlacion-de-requests-y-cache-de-catalogos.md) | Correlación de requests con `X-Request-Id` y `usuario.id` en logs de error, y `staleTime` de 5 min en catálogos del front | Aceptada | Revisión de `mvp01-ola1-entrar-y-crear-ticket` | 2026-12-16 22:56 |
 
 ### Decisiones no registradas
 
@@ -93,11 +94,27 @@ dashboard: [ADR-005](decisions/0005-metricas-del-dashboard.md).
 
 ### Escala: qué se rompería o rediseñaría con 50.000 tickets/mes y 5 áreas de soporte
 
-[Pendiente]
+Según [INV-002](research/INV-002-volumen-y-peaks.md) y [INV-006](research/INV-006-alta-concurrencia-workers-d1-y-sre.md), pasar de ~1.100 a 50.000 tickets/mes (~0,2 tickets/s en peak, ~3,6M eventos/año) y sumar 5 áreas de soporte no rompe la escritura aislada, pero sí exige rediseñar:
+
+1. **Contención en el hilo único de D1 (lecturas analíticas vs. operación):** cada base D1 corre sobre un Durable Object *single-threaded* (una query a la vez). Calcular métricas del dashboard recorriendo `evento_ticket` en vivo (ADR-005) degradaría la cola de D1 y generaría errores `overloaded`. **Rediseño:** preagregar métricas (tablas resumen actualizadas en el mismo `batch()` o por cron/cola) y activar **D1 Read Replication con Sessions API (`withSession()`)** para descargar lecturas.
+2. **Modelo multiárea y aislamiento de datos:** hoy `categoria` y `ticket` asumen un solo equipo de TI (S-03). **Rediseño:** agregar entidad `area` y `area_id` en `categoria` (y/o `ticket`), pertenencia de agentes a áreas en `identidad` y filtros por área en la cola y el dashboard. Si el volumen sigue creciendo, particionar (sharding) una base D1 por área.
+3. **Paginación y consulta de la cola:** listar todos los tickets o paginar con `OFFSET` degrada $O(N)$ y duplica/salta filas bajo inserciones concurrentes. **Rediseño:** paginación por cursor (*keyset* por `(creado_en, id)`) con `limit` máximo acotado, más búsqueda/filtros indexados.
+4. **Doble round-trip entre `tickets` e `identidad`:** hoy `tickets` resuelve nombres pidiendo a `identidad` por su API pública para respetar aislamiento de módulos (ADR-007). A alta concurrencia de lectura, evaluar caché en memoria/borde de `UsuarioResumen` o una vista/read-model desnormalizado para la cola.
+5. **Protección ante picos y fallos en cascada:** agregar *rate limiting* en el borde (Cloudflare WAF / Rate Limiting), límites explícitos de payload (`max_body_size`), *load shedding* (`429`/`503` con `Retry-After`) y *retry budgets* con backoff + *jitter* en el cliente.
+6. **Observabilidad de Golden Signals y despliegues sin caída:** sumar logging estructurado de latencia por request (`http.server.request.duration`) exportado por OTLP para medir p95/p99 y SLOs, más migraciones *expand-and-contract* compatibles con despliegues graduales.
 
 ### Deuda técnica asumida
 
-[Pendiente]
+Decisiones conscientes para respetar el tiempo acotado del ejercicio y la carga real de la v1 (~1.100 tickets/mes; ver [INV-006](research/INV-006-alta-concurrencia-workers-d1-y-sre.md)):
+
+- **Autenticación simulada sin firma ni contraseñas (ADR-002, ADR-006):** suficiente para demostrar perfiles y permisos; reemplazarla por SSO/OIDC afecta solo al módulo `identidad`.
+- **Sin `Idempotency-Key` en mutaciones:** un reintento de red o doble clic en `POST /api/tickets` podría crear un ticket duplicado; en la v1 se mitiga en el botón del front (deshabilitado mientras envía) y queda como mejora de API.
+- **Sin *rate limiting*, *load shedding* ni `max_body_size` explícito:** aceptable para ~800 usuarios internos en v1; obligatorio antes de exponer a mayor carga.
+- **Sin logging de latencia por request (Golden Signals) ni trazabilidad W3C (`traceparent`):** en v1 se incorpora `X-Request-Id` y `usuario.id` en errores ([ADR-009](decisions/0009-correlacion-de-requests-y-cache-de-catalogos.md)), dejando métricas de latencia y exportación OTLP para después.
+- **`exception.message` sin sanitizador dedicado:** [ADR-ST-010](decisions/starter/0010-contrato-openapi-errores-rfc9457-y-excepciones-otel.md) advierte que puede traer datos sensibles; hoy solo se trunca a 4000 caracteres en `plataforma/registro.py`. En v1 no se manejan contraseñas ni secretos de usuario.
+- **Métricas en vivo sobre `evento_ticket` y listados sin paginación *keyset*:** válido hasta ~79.000 eventos/año de la v1 ([INV-002](research/INV-002-volumen-y-peaks.md)), no para 50.000 tickets/mes.
+- **Tipos TypeScript escritos a mano en ola 1 y falta de `docs/DESIGN-SYSTEM.md`:** en la ola 1 son tres esquemas (se evalúa generador desde `docs/openapi.json` en la ola 2) y el estilo toma tokens de Carbon v11 desde el prototipo.
+- **Choque de idioma con `10-starter.md` (ADR-008):** los identificadores van en español; queda pendiente ajustar la regla en `mvp-starter-python`.
 
 ## Supuestos
 
@@ -126,6 +143,7 @@ Hallazgos que informan decisiones; no son decisiones (plantilla en `docs/researc
 | [INV-003](research/INV-003-maquina-de-estados-como-aplicarla.md) | ¿Cómo se lleva a la práctica una máquina de estados (validaciones, eventos, métricas)? | Máquina de estados; trazabilidad |
 | [INV-004](research/INV-004-seleccion-design-system.md) | ¿De qué sistema de diseño se toman el estilo y los patrones, con licencia compatible con un repo público? | Estilo de la interfaz |
 | [INV-005](research/INV-005-nulos-y-vacios-en-apis.md) | ¿Hay un estándar para manejar nulos, campos ausentes y strings vacíos en una API JSON? | ADR-008: nulos y vacíos en la API |
+| [INV-006](research/INV-006-alta-concurrencia-workers-d1-y-sre.md) | ¿Qué prácticas de alta concurrencia y límites de Workers/D1 faltan evaluar para escalar el Service Desk? | ADR-009; Escala y Deuda técnica en `DECISIONS.md` |
 
 ## Decisiones del starter
 

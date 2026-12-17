@@ -1,12 +1,50 @@
 # Matriz de permisos (ADR-ST-011): persona × acción × estado del recurso → código HTTP esperado.
-# Los casos los agrega el producto, uno por regla de permisos. Para recorrerla, el producto define cómo
-# se inicia sesión en el fixture `iniciar_sesion` de tests/seguridad/conftest.py. Formato de cada caso:
-#
-#   - id: CP-NN
-#     persona: <id de una persona de ejemplo>   # quién inicia sesión; null = sin sesión
-#     metodo: GET
-#     ruta: /api/<recurso>/<id>
-#     cuerpo: null                               # opcional, JSON
-#     esperado: 404                              # código HTTP esperado
-#     porque: <la regla que prueba>
-casos: []
+casos:
+  - id: CP-01
+    persona: null
+    metodo: POST
+    ruta: /api/tickets
+    cuerpo:
+      titulo: Acceso sin sesión
+      descripcion: Intento de crear ticket sin haber entrado
+      categoria_id: consulta
+    esperado: 401
+    porque: Sin usuario elegido no se puede crear un ticket (ADR-002, ADR-006)
+
+  - id: CP-02
+    persona: pedro
+    metodo: POST
+    ruta: /api/tickets
+    cuerpo:
+      titulo: Ticket de agente
+      descripcion: Un agente no puede crear tickets
+      categoria_id: consulta
+    esperado: 403
+    porque: Solo un solicitante puede ejecutar Crear (ADR-003)
+
+  - id: CP-03
+    persona: maria
+    metodo: POST
+    ruta: /api/tickets
+    cuerpo:
+      titulo: Acceso al sistema de remuneraciones
+      descripcion: Sistema de remuneraciones, usuaria María, lectura
+      categoria_id: acceso_o_cuenta
+    esperado: 201
+    porque: Un solicitante autenticado puede crear un ticket válido (ADR-003)
+
+  - id: CP-04
+    persona: null
+    metodo: GET
+    ruta: /api/categorias
+    cuerpo: null
+    esperado: 401
+    porque: Sin sesión no se puede consultar el catálogo de categorías (ADR-002, ADR-006)
+
+  - id: CP-05
+    persona: null
+    metodo: GET
+    ruta: /api/usuarios-de-ejemplo
+    cuerpo: null
+    esperado: 200
+    porque: La lista de usuarios de ejemplo es pública para poder entrar (ADR-006)

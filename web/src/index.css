@@ -1,10 +1,162 @@
-/* Estilos base neutros. Si el producto define docs/DESIGN-SYSTEM.md, sus tokens van aquí. */
+/* Tokens base de Carbon v11 del prototipo (falta docs/DESIGN-SYSTEM.md). */
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   color: #161616;
   background: #f4f4f4;
 }
 
 body {
   margin: 0;
+}
+
+.contenedor {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.barra-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #161616;
+  color: #ffffff;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.organizacion {
+  color: #c6c6c6;
+  font-size: 0.9rem;
+}
+
+.usuario-actual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contenido {
+  flex: 1;
+  max-width: 760px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.tarjeta {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  padding: 24px;
+}
+
+.texto-secundario {
+  color: #525252;
+  margin-top: 4px;
+}
+
+.grilla-perfiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.lista-usuarios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boton-usuario,
+.boton-primario,
+.boton-secundario {
+  font: inherit;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.boton-primario {
+  background: #0f62fe;
+  color: #ffffff;
+}
+
+.boton-primario:disabled {
+  background: #c6c6c6;
+  cursor: not-allowed;
+}
+
+.boton-usuario {
+  background: #f4f4f4;
+  border-color: #8d8d8d;
+  color: #161616;
+  text-align: left;
+}
+
+.boton-usuario:hover {
+  background: #e0e0e0;
+}
+
+.boton-secundario {
+  background: transparent;
+  border-color: #ffffff;
+  color: #ffffff;
+  padding: 6px 12px;
+}
+
+.etiqueta-estado {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.85rem;
+  background: #e0e0e0;
+  color: #161616;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #8d8d8d;
+  background: #f4f4f4;
+}
+
+.alerta-exito {
+  background: #defbe6;
+  border-left: 4px solid #198038;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.alerta-error {
+  background: #fff1f1;
+  border-left: 4px solid #da1e28;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.pie {
+  padding: 12px 24px;
+  font-size: 0.8rem;
+  color: #6f6f6f;
 }

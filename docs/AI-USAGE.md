@@ -13,24 +13,37 @@ Las filas y los puntos que redacta la IA son propuestas hasta que JP los confirm
 
 | Herramienta | Modelo | Para qué se usó |
 |---|---|---|
+| Claude (chat) | Claude Opus 5.5 | Guía de arranque (GitHub, Cloudflare, Docker), redacción de reglas de producto (`20-producto.md`), skill `decisions-record`, supuestos del MVP, contraste con investigaciones previas y revisión de `README.md` y `DECISIONS.md` |
+| Claude Code (terminal) | `claude-opus-5-5` | Facilitación del Lean Inception (`mvp-lean-inception`), registro de `ADR-001` a `ADR-008` (`decisions-record`), plan de 6 olas y specs/diseño/tareas de la ola 1 (`mvp-to-specs`), e investigación `INV-005` con búsqueda web y Context7 |
+| Antigravity (`agy`) | Gemini 4 Neon (y `[Pendiente: modelo de agy]` en prototipo v1) | Prototipo navegable v1 en HTML (`mvp-prototype`), revisión técnica e investigación `INV-006`, `ADR-009`, secciones de Escala y Deuda técnica en `DECISIONS.md`, e implementación, verificación (`make lint test acceptance`) y archivo de las olas 1, 2 y 3 (`openspec-apply-change`) |
 
 ## 2. Cómo se estructuró el contexto y las reglas
 
-[JP completa]
+- **Reglas en capas con `rulesync` (`ADR-ST-004`, `ADR-ST-017`):** `10-starter.md` fija las reglas del arnés (monolito modular, límites verificados por linter, errores RFC 9457, fechas ISO 8601, reloj inyectado, consultas a Context7 y commits convencionales) y `20-producto.md` agrega las reglas del dominio Service Desk (alcance del enunciado, glosario, máquina de estados, eventos inmutables y métricas). `npm run skills:generate` compila esas fuentes hacia `CLAUDE.md`, `AGENTS.md`, skills y MCP, y `npm run skills:check` verifica en CI que no diverjan.
+- **Fuentes de verdad jerarquizadas:** enunciado (`docs/ejercicio_tecnico.md`), decisiones aceptadas (`docs/DECISIONS.md` y `ADR-001`–`ADR-009`), investigaciones (`docs/research/INV-001`–`INV-006`), definición del MVP y prototipo (`docs/mvps/MVP01-tickets-de-soporte/`) y comportamiento vigente en OpenSpec (`openspec/specs/`).
+- **Flujo guiado por skills:** `mvp-lean-inception` → `mvp-prototype` → `decisions-record` → `mvp-to-specs` → `openspec-apply-change` (con `dev-backend-python` y `dev-frontend-react`) → `open-pr`.
 
 ## 3. Qué se delegó completo al agente
 
-[JP completa]
+- Construcción del prototipo navegable v1 en HTML de baja fidelidad (`mvp-prototype`), una vez fijados los journeys prioritarios (J-05, J-04 y J-01) y el nivel de fidelidad.
+- Redacción y sincronización de supuestos (`S-01` a `S-09`), convenciones de dominio en `20-producto.md` y documentación de escala/deuda técnica a partir de `INV-002` e `INV-006`.
+- Implementación end-to-end de las olas 1, 2 y 3 (migraciones D1, dominio, repositorios, endpoints FastAPI, frontend React + TanStack Query, pruebas unitarias y de aceptación en Gherkin), ejecución de `make lint test acceptance` y archivo de los changes en OpenSpec.
+- Preparación y apertura de PRs con la skill `open-pr`.
 
 ## 4. Dónde intervino JP y por qué
 
-[JP completa]
+- **Infraestructura, seguridad y control de merge:** creación del repositorio, ruleset de `main`, recursos en Cloudflare (D1, tokens), `.dev.vars`, aprobación de decisiones y merge exclusivo de PRs.
+- **Decisiones de producto y alcance:** transcripción del enunciado, elección de los dos opcionales (dashboard de métricas y reasignación) y justificación de los seis descartes, simplificación de la máquina de estados (dos perfiles, cualquier agente actúa, `Abierto` con responsable opcional), catálogo de 7 categorías con plantillas y supuestos (`S-01` a `S-09`).
+- **Calidad técnica y arquitectura:** exigió tipos y restricciones explícitas en D1 (`STRICT` y `CHECK`), definió la convención de nombres en español y tratamiento de nulos (`ADR-008`, `INV-005`), pidió evaluar observabilidad/OTel y alta concurrencia (`INV-006`, `ADR-009`) y validó la aplicación funcionando en local antes de avanzar a las olas 2 y 3.
+- **Gestión del timebox:** extendió el bloque de 4 a 5 horas (dentro del rango del enunciado) para entregar código funcional verificado, priorizó cortar por olas completas (olas 1 a 3 en verde) y definió el cierre para el PR final.
 
 ## 5. Qué salida del agente se rechazó y por qué
 
 | Salida | Por qué se rechazó | Qué se hizo |
 |---|---|---|
-| Primer modelo de datos de la ola 1, con todos los campos `TEXT` sin límites ni restricciones (Claude Code · claude-opus-5-5, 19:36) | JP: los campos no expresaban qué dato guardan ni sus límites | Se rehízo con tablas `STRICT`, largos, valores permitidos, formato de fecha y reglas entre columnas como restricciones con nombre (ADR-007), y una convención de nombres (ADR-008) |
+| Primer modelo de datos de la ola 1, con todos los campos `TEXT` sin límites ni restricciones (Claude Code · `claude-opus-5-5`, 19:36) | JP: los campos no expresaban qué dato guardan ni sus límites | Se rehízo con tablas `STRICT`, largos, valores permitidos, formato de fecha y reglas entre columnas como restricciones con nombre (`ADR-007`), y una convención de nombres (`ADR-008`) |
+| Tercer perfil de jefatura de soporte y reasignación limitada solo a los propios tickets del agente (Claude Code · `mvp-lean-inception`, 18:32–19:09) | Agregaba un rol extra y fricción operativa innecesaria para la v1 | Se mantuvieron solo dos perfiles (solicitante y agente) y cualquier agente puede operar y reasignar tickets no finales (`ADR-002`, `ADR-003`) |
+| Selector de período en el dashboard del prototipo v1 (Antigravity · `mvp-prototype`, 19:11–19:27) | Venía de una investigación previa pero quedaba fuera del alcance del MVP v1 | Se quitó del prototipo y quedó registrado como aprendizaje candidato fuera de v1 |
 
 ## Registro
 
@@ -67,3 +80,4 @@ Las filas y los puntos que redacta la IA son propuestas hasta que JP los confirm
 | 22:45–23:23 | 5.1 Revisión técnica de `mvp01-ola1-entrar-y-crear-ticket`, INV-006 (alta concurrencia D1/SRE), ADR-009 (`X-Request-Id`, `usuario.id` y caché de catálogos), secciones de Escala y Deuda técnica en `DECISIONS.md`, apply, prueba local y archivo de la ola 1 | Antigravity (agy), modelo Gemini 4 Neon | Asistido y delegado: el agente investigó, propuso ADR-009/INV-006 y aplicó las tareas; JP revisó, confirmó y probó en local | Pidió evaluar excepciones/OTel y prácticas de alta concurrencia; aprobó INV-006, ADR-009 y completar `DECISIONS.md`; validó la app en local antes de seguir | — | `bc05ab4` |
 | 23:23–23:31 | 5.2 Ola 2 (`mvp01-ola2-cola-y-detalle`: cola de tickets F-06 y detalle con historial F-04), `make lint`/`test`/`acceptance` (33/33) y archivo | Antigravity (agy), modelo Gemini 4 Neon | Delegado: el agente propuso, implementó, verificó y archivó el change | Fijó el corte de tiempo (30 min) y eligió commitear ola 1 y avanzar directo con ola 2 | — | `9e839fb` |
 | 23:31–23:39 | 5.3 Ola 3 (`mvp01-ola3-tomar-y-mis-tickets`: tomar un ticket F-07 con concurrencia optimista y Mis tickets F-03), `make lint`/`test`/`acceptance` (40/40) y archivo | Antigravity (agy), modelo Gemini 4 Neon | Delegado: el agente propuso, implementó, verificó y archivó el change | Priorizó meter la ola 3 antes de abrir el PR | — | `81a551d` |
+| 23:52–23:55 | 6.1 Cierre de documentación: completar secciones 1–5 de `docs/AI-USAGE.md` y sección «Estado» de `README.md` | Antigravity (agy), modelo Gemini 4 Neon | Asistido: el agente redactó a partir del registro y el repo; JP revisa | Pidió cerrar ambos documentos en los últimos 5 min antes del envío | — | [Pendiente] |

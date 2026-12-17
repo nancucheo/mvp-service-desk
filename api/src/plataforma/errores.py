@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from plataforma.registro import registrar
@@ -29,6 +30,36 @@ TIPOS: dict[int, tuple[str, str]] = {
 DETALLE_INTERNO = (
     "Ocurrió un error inesperado. Si se repite, informa el identificador de la ocurrencia."
 )
+CONTENIDO_PROBLEMA: dict[str, Any] = {
+    "application/problem+json": {"schema": {"$ref": "#/components/schemas/DetalleDeProblema"}}
+}
+
+
+class ErrorDeCampo(BaseModel):
+    """Detalle de un campo inválido en una respuesta 422."""
+
+    campo: str
+    mensaje: str
+
+
+class DetalleDeProblema(BaseModel):
+    """Error en formato Problem Details, RFC 9457 (`application/problem+json`)."""
+
+    type: str
+    title: str
+    status: int
+    detail: str
+    instance: str
+    errores: list[ErrorDeCampo] | None = None
+
+
+def respuestas_problema(*estados: HTTPStatus) -> dict[int | str, dict[str, Any]]:
+    """Declara respuestas de error RFC 9457 (`application/problem+json`) para OpenAPI."""
+    resultado: dict[int | str, dict[str, Any]] = {}
+    for estado in estados:
+        _, titulo = TIPOS.get(int(estado), ("about:blank", estado.phrase))
+        resultado[int(estado)] = {"description": titulo, "content": CONTENIDO_PROBLEMA}
+    return resultado
 
 
 @dataclass(frozen=True)
@@ -110,8 +141,47 @@ async def _error_interno(request: Request, error: Exception) -> JSONResponse:
     return problema.respuesta()
 
 
+def _normalizar_operacion_openapi(operacion: dict[str, Any]) -> None:
+    respuestas = operacion.get("responses")
+    if not isinstance(respuestas, dict):
+        return
+    if "422" in respuestas:
+        respuestas["422"] = {"description": "Datos inválidos", "content": CONTENIDO_PROBLEMA}
+    if "requestBody" in operacion and "400" not in respuestas:
+        respuestas["400"] = {"description": "Bad Request", "content": CONTENIDO_PROBLEMA}
+
+
+def _normalizar_openapi(esquema: dict[str, Any]) -> dict[str, Any]:
+    componentes = esquema.setdefault("components", {})
+    esquemas = componentes.setdefault("schemas", {})
+    esquema_problema = DetalleDeProblema.model_json_schema(
+        ref_template="#/components/schemas/{model}"
+    )
+    definiciones = esquema_problema.pop("$defs", {})
+    esquemas.update(definiciones)
+    esquemas["DetalleDeProblema"] = esquema_problema
+
+    for metodos in esquema.get("paths", {}).values():
+        if not isinstance(metodos, dict):
+            continue
+        for operacion in metodos.values():
+            if isinstance(operacion, dict):
+                _normalizar_operacion_openapi(operacion)
+    return esquema
+
+
 def instalar_manejadores(app: FastAPI) -> None:
-    """Registra los manejadores de errores en la app."""
+    """Registra los manejadores de errores y normaliza los errores RFC 9457 en OpenAPI."""
     app.add_exception_handler(StarletteHTTPException, _error_http)
     app.add_exception_handler(RequestValidationError, _datos_invalidos)
     app.add_exception_handler(Exception, _error_interno)
+
+    openapi_original = app.openapi
+
+    def _openapi_con_problemas() -> dict[str, Any]:
+        if app.openapi_schema is not None:
+            return app.openapi_schema
+        app.openapi_schema = _normalizar_openapi(openapi_original())
+        return app.openapi_schema
+
+    app.openapi = _openapi_con_problemas  # type: ignore[method-assign]

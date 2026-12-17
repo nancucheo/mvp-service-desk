@@ -39,6 +39,7 @@ from modulos.tickets.servicio import (
 )
 from plataforma.d1 import BaseDeDatos
 from plataforma.dependencias import BaseDeDatosDep, RelojDep
+from plataforma.errores import respuestas_problema
 from plataforma.reloj import Reloj
 
 LARGO_MAX_CATEGORIA_ID = 40
@@ -190,6 +191,7 @@ def _ids_usuarios_detalle(detalle: DetalleDeTicket) -> list[str]:
 @router.get(
     "/categorias",
     response_model=list[CategoriaSalida],
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED),
     summary="Lista el catálogo de categorías en su orden",
 )
 async def get_categorias(ctx: ContextoTicketsDep) -> list[CategoriaSalida]:
@@ -200,6 +202,7 @@ async def get_categorias(ctx: ContextoTicketsDep) -> list[CategoriaSalida]:
 @router.get(
     "/tickets",
     response_model=list[TicketSalida],
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN),
     summary="Lista la cola completa de tickets (solo agentes)",
 )
 async def get_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
@@ -220,6 +223,7 @@ async def get_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
 @router.get(
     "/tickets/{ticket_id}",
     response_model=TicketDetalleSalida,
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED, HTTPStatus.NOT_FOUND),
     summary="Obtiene el detalle de un ticket y su historial de eventos",
 )
 async def get_ticket_detalle(
@@ -247,6 +251,7 @@ async def get_ticket_detalle(
     "/tickets",
     status_code=HTTPStatus.CREATED,
     response_model=TicketSalida,
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN),
     summary="Crea un ticket nuevo (solo solicitantes)",
 )
 async def post_tickets(
@@ -281,6 +286,7 @@ async def post_tickets(
 @router.get(
     "/mis-tickets",
     response_model=list[TicketSalida],
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN),
     summary="Lista los tickets del solicitante actual",
 )
 async def get_mis_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
@@ -300,6 +306,12 @@ async def get_mis_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
 @router.post(
     "/tickets/{ticket_id}/tomar",
     response_model=TicketSalida,
+    responses=respuestas_problema(
+        HTTPStatus.UNAUTHORIZED,
+        HTTPStatus.FORBIDDEN,
+        HTTPStatus.NOT_FOUND,
+        HTTPStatus.CONFLICT,
+    ),
     summary="Toma un ticket Abierto y lo pasa a En progreso (solo agentes)",
 )
 async def post_tomar_ticket(

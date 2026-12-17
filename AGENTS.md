@@ -151,3 +151,8 @@ Se agregan a medida que los ADR las fijen.
 - **Quién ve qué:** el solicitante solo ve sus tickets y su historial; el dashboard es solo del perfil
   agente (ADR-002, ADR-004). Cada regla suma su fila a la matriz de permisos.
 - **Métricas:** se calculan desde los eventos, no desde columnas del ticket (ADR-005).
+- **Errores en OpenAPI:** toda ruta de `api/` que exija sesión o lance `HTTPException` (`401`, `403`,
+  `404`, `409`) declara `responses=respuestas_problema(...)` de `plataforma/errores.py` y regenera
+  `docs/openapi.json` con `make openapi` (ADR-ST-010).
+- **Validación de contrato antes de PR:** siempre que cambie `docs/openapi.json`, corre `make seguridad`
+  (o Schemathesis contra `/repo/docs/openapi.json`) antes de abrir o subir el PR.

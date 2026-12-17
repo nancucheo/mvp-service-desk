@@ -14,6 +14,7 @@ from modulos.identidad.servicio import (
     obtener_usuario_actual,
 )
 from plataforma.dependencias import BaseDeDatosDep
+from plataforma.errores import respuestas_problema
 
 COOKIE_USUARIO = "sd_usuario"
 RUTA_COOKIE = "/api"
@@ -84,6 +85,7 @@ async def get_usuarios_de_ejemplo(db: BaseDeDatosDep) -> list[UsuarioDeEjemplo]:
 @router.post(
     "/sesion",
     response_model=UsuarioDeEjemplo,
+    responses=respuestas_problema(HTTPStatus.NOT_FOUND),
     summary="Inicia sesión simulada como un usuario de ejemplo",
 )
 async def post_sesion(
@@ -111,6 +113,7 @@ async def post_sesion(
 @router.get(
     "/sesion",
     response_model=UsuarioDeEjemplo,
+    responses=respuestas_problema(HTTPStatus.UNAUTHORIZED),
     summary="Devuelve el usuario actual de la sesión",
 )
 async def get_sesion(usuario: UsuarioActualDep) -> UsuarioDeEjemplo:

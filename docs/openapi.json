@@ -767,6 +767,7 @@
             "type": "string",
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Usuario Id"
           }
         },
@@ -1006,18 +1007,21 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Titulo"
           },
           "descripcion": {
             "type": "string",
             "maxLength": 4000,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Descripcion"
           },
           "categoria_id": {
             "type": "string",
             "maxLength": 40,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Categoria Id"
           }
         },

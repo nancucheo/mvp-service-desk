@@ -59,5 +59,8 @@ Se agregan a medida que los ADR las fijen.
 - **Errores en OpenAPI:** toda ruta de `api/` que exija sesión o lance `HTTPException` (`401`, `403`,
   `404`, `409`) declara `responses=respuestas_problema(...)` de `plataforma/errores.py` y regenera
   `docs/openapi.json` con `make openapi` (ADR-ST-010).
+- **Textos obligatorios en la API:** usa `texto_obligatorio(largo_max)` de `plataforma/esquemas.py`
+  (`strip_whitespace=True`, `min_length=1` y `pattern=r"\S"`) para que el JSON Schema en OpenAPI
+  coincida con la validación en runtime y no dispare `ST202` en Schemathesis (ADR-008, ADR-ST-010).
 - **Validación de contrato antes de PR:** siempre que cambie `docs/openapi.json`, corre `make seguridad`
   (o Schemathesis contra `/repo/docs/openapi.json`) antes de abrir o subir el PR.

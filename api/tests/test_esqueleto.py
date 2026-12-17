@@ -77,3 +77,32 @@ def test_metodo_no_permitido_conserva_allow(cliente: TestClient) -> None:
     assert respuesta.status_code == 405
     assert respuesta.headers["allow"] == "GET"
     assert respuesta.headers["content-type"] == "application/problem+json"
+
+
+def test_openapi_errores_422_y_400_son_problem_json(cliente: TestClient) -> None:
+    esquema = cliente.get("/api/openapi.json").json()
+    assert "DetalleDeProblema" in esquema["components"]["schemas"]
+    for ruta, metodos in esquema["paths"].items():
+        for metodo, operacion in metodos.items():
+            respuestas = operacion["responses"]
+            if "422" in respuestas:
+                assert "application/problem+json" in respuestas["422"]["content"], (ruta, metodo)
+                assert "application/json" not in respuestas["422"]["content"], (ruta, metodo)
+            if "requestBody" in operacion:
+                assert "400" in respuestas, (ruta, metodo)
+                assert "application/problem+json" in respuestas["400"]["content"], (ruta, metodo)
+
+
+def test_openapi_strings_obligatorios_en_entradas_tienen_pattern(cliente: TestClient) -> None:
+    esquema = cliente.get("/api/openapi.json").json()
+    esquemas = esquema["components"]["schemas"]
+    for metodos in esquema["paths"].values():
+        for operacion in metodos.values():
+            cuerpo = operacion.get("requestBody", {}).get("content", {}).get("application/json", {})
+            ref = cuerpo.get("schema", {}).get("$ref", "")
+            if not ref.startswith("#/components/schemas/"):
+                continue
+            modelo = esquemas[ref.removeprefix("#/components/schemas/")]
+            for nombre, prop in modelo.get("properties", {}).items():
+                if prop.get("type") == "string" and prop.get("minLength", 0) >= 1:
+                    assert "pattern" in prop, (ref, nombre)

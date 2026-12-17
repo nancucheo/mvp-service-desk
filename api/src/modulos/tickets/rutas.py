@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from fastapi.exceptions import RequestValidationError
-from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from modulos.identidad import Usuario, UsuarioActualDep, UsuarioResumen, obtener_resumenes_por_ids
 from modulos.tickets.dominio import (
@@ -40,6 +40,7 @@ from modulos.tickets.servicio import (
 from plataforma.d1 import BaseDeDatos
 from plataforma.dependencias import BaseDeDatosDep, RelojDep
 from plataforma.errores import respuestas_problema
+from plataforma.esquemas import texto_obligatorio
 from plataforma.reloj import Reloj
 
 LARGO_MAX_CATEGORIA_ID = 40
@@ -61,18 +62,9 @@ class TicketNuevo(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    titulo: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=LARGO_MAX_TITULO),
-    ]
-    descripcion: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=LARGO_MAX_DESCRIPCION),
-    ]
-    categoria_id: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=LARGO_MAX_CATEGORIA_ID),
-    ]
+    titulo: Annotated[str, texto_obligatorio(LARGO_MAX_TITULO)]
+    descripcion: Annotated[str, texto_obligatorio(LARGO_MAX_DESCRIPCION)]
+    categoria_id: Annotated[str, texto_obligatorio(LARGO_MAX_CATEGORIA_ID)]
 
 
 class TicketSalida(BaseModel):

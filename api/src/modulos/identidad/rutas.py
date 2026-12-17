@@ -4,7 +4,7 @@ from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict
 
 from modulos.identidad.dominio import Perfil, Usuario, UsuarioNoEncontradoError
 from modulos.identidad.repositorio import RepositorioD1DeUsuarios
@@ -15,6 +15,7 @@ from modulos.identidad.servicio import (
 )
 from plataforma.dependencias import BaseDeDatosDep
 from plataforma.errores import respuestas_problema
+from plataforma.esquemas import texto_obligatorio
 
 COOKIE_USUARIO = "sd_usuario"
 RUTA_COOKIE = "/api"
@@ -43,10 +44,7 @@ class EntrarComo(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    usuario_id: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=LARGO_MAX_USUARIO_ID),
-    ]
+    usuario_id: Annotated[str, texto_obligatorio(LARGO_MAX_USUARIO_ID)]
 
 
 async def obtener_usuario_actual_dep(

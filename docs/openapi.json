@@ -403,6 +403,118 @@
           }
         }
       }
+    },
+    "/api/mis-tickets": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Lista los tickets del solicitante actual",
+        "operationId": "get_mis_tickets_api_mis_tickets_get",
+        "parameters": [
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketSalida"
+                  },
+                  "title": "Response Get Mis Tickets Api Mis Tickets Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{ticket_id}/tomar": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Toma un ticket Abierto y lo pasa a En progreso (solo agentes)",
+        "operationId": "post_tomar_ticket_api_tickets__ticket_id__tomar_post",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Ticket Id"
+            }
+          },
+          {
+            "name": "sd_usuario",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sd Usuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSalida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

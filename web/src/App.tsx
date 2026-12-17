@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BarraSuperior, EntrarComo, useSesion } from './features/acceso'
-import { ColaDeTickets, CrearTicket, DetalleTicket } from './features/tickets'
+import { ColaDeTickets, CrearTicket, DetalleTicket, MisTickets } from './features/tickets'
 import { useSaludApi } from './plataforma/salud'
 
 export default function App() {
@@ -33,9 +33,16 @@ export default function App() {
         ) : !usuarioActual ? (
           <EntrarComo />
         ) : ticketSeleccionadoId !== null ? (
-          <DetalleTicket ticketId={ticketSeleccionadoId} alVolver={() => setSeleccion(null)} />
+          <DetalleTicket
+            ticketId={ticketSeleccionadoId}
+            perfil={usuarioActual.perfil}
+            alVolver={() => setSeleccion(null)}
+          />
         ) : usuarioActual.perfil === 'solicitante' ? (
-          <CrearTicket alVerDetalle={abrirDetalle} />
+          <>
+            <CrearTicket alVerDetalle={abrirDetalle} />
+            <MisTickets alSeleccionar={abrirDetalle} />
+          </>
         ) : (
           <section className="tarjeta">
             <h2>Vista de agente</h2>

@@ -13,9 +13,11 @@ from modulos.tickets.dominio import (
     LARGO_MAX_DESCRIPCION,
     LARGO_MAX_TITULO,
     Accion,
+    ActorAccion,
     ActorConsulta,
     ActorCreacion,
     Categoria,
+    ConflictoDeEstadoError,
     DetalleDeTicket,
     Estado,
     EventoTicket,
@@ -31,7 +33,9 @@ from modulos.tickets.servicio import (
     crear_ticket_servicio,
     listar_categorias,
     listar_cola_servicio,
+    listar_mis_tickets_servicio,
     obtener_detalle_servicio,
+    tomar_ticket_servicio,
 )
 from plataforma.d1 import BaseDeDatos
 from plataforma.dependencias import BaseDeDatosDep, RelojDep
@@ -271,4 +275,55 @@ async def post_tickets(
 
     usuarios = await obtener_resumenes_por_ids(ctx.db, [ticket.solicitante_id])
     response.headers["Location"] = f"/api/tickets/{ticket.id}"
+    return _ticket_a_salida(ticket, usuarios)
+
+
+@router.get(
+    "/mis-tickets",
+    response_model=list[TicketSalida],
+    summary="Lista los tickets del solicitante actual",
+)
+async def get_mis_tickets(ctx: ContextoTicketsDep) -> list[TicketSalida]:
+    actor = ActorConsulta(usuario_id=ctx.usuario.id, perfil=str(ctx.usuario.perfil))
+    try:
+        tickets = await listar_mis_tickets_servicio(RepositorioD1DeTickets(ctx.db), actor)
+    except PermisoTicketError as error:
+        raise HTTPException(status_code=HTTPStatus.FORBIDDEN, detail=str(error)) from error
+
+    ids = [t.solicitante_id for t in tickets] + [
+        t.responsable_id for t in tickets if t.responsable_id is not None
+    ]
+    usuarios = await obtener_resumenes_por_ids(ctx.db, ids)
+    return [_ticket_a_salida(t, usuarios) for t in tickets]
+
+
+@router.post(
+    "/tickets/{ticket_id}/tomar",
+    response_model=TicketSalida,
+    summary="Toma un ticket Abierto y lo pasa a En progreso (solo agentes)",
+)
+async def post_tomar_ticket(
+    ticket_id: Annotated[int, Path(ge=1)],
+    ctx: ContextoTicketsDep,
+) -> TicketSalida:
+    actor = ActorAccion(
+        usuario_id=ctx.usuario.id,
+        perfil=str(ctx.usuario.perfil),
+        ahora=ctx.reloj.ahora(),
+    )
+    try:
+        ticket = await tomar_ticket_servicio(RepositorioD1DeTickets(ctx.db), ticket_id, actor)
+    except PermisoTicketError as error:
+        raise HTTPException(status_code=HTTPStatus.FORBIDDEN, detail=str(error)) from error
+    except TicketNoEncontradoError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND, detail="El ticket no existe."
+        ) from error
+    except ConflictoDeEstadoError as error:
+        raise HTTPException(status_code=HTTPStatus.CONFLICT, detail=str(error)) from error
+
+    ids = [ticket.solicitante_id]
+    if ticket.responsable_id:
+        ids.append(ticket.responsable_id)
+    usuarios = await obtener_resumenes_por_ids(ctx.db, ids)
     return _ticket_a_salida(ticket, usuarios)

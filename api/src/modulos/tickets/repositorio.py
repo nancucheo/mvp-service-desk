@@ -10,6 +10,7 @@ from typing import Any
 from modulos.tickets.dominio import (
     Accion,
     Categoria,
+    ConflictoDeEstadoError,
     DetalleDeTicket,
     Estado,
     EventoTicket,
@@ -172,3 +173,59 @@ class RepositorioD1DeTickets:
             categoria_nombre=str(fila_ticket["categoria_nombre"]),
             eventos=[_a_evento(f) for f in filas_ev],
         )
+
+    async def listar_por_solicitante(self, solicitante_id: str) -> list[Ticket]:
+        """Lista los tickets de un solicitante ordenados del más reciente al más antiguo (F-03)."""
+        sql = (
+            "SELECT t.id, t.titulo, t.descripcion, t.categoria_id, c.tipo_itil, t.estado, "
+            "t.solicitante_id, t.responsable_id, t.creado_en, t.actualizado_en, t.version "
+            "FROM ticket t "
+            "JOIN categoria c ON c.id = t.categoria_id "
+            "WHERE t.solicitante_id = ? "
+            "ORDER BY t.creado_en DESC, t.id DESC"
+        )
+        resultado = a_python(await self._db.prepare(sql).bind(solicitante_id).all())
+        filas: list[dict[str, Any]] = resultado.get("results", []) if resultado else []
+        return [_a_ticket(fila) for fila in filas]
+
+    async def actualizar_con_evento(self, ticket: Ticket, evento: EventoTicket) -> Ticket:
+        """Actualiza ticket con control de versión optimista e inserta su evento en un batch()."""
+        assert ticket.id is not None  # noqa: S101 — solo se actualizan tickets persistidos
+        version_esperada = ticket.version - 1
+        sql_update = (
+            "UPDATE ticket "
+            "SET estado = ?, responsable_id = ?, actualizado_en = ?, version = ? "
+            "WHERE id = ? AND version = ? RETURNING id"
+        )
+        sql_evento = (
+            "INSERT INTO evento_ticket "
+            "(ticket_id, actor_id, accion, estado_anterior, estado_nuevo, "
+            "responsable_anterior_id, responsable_nuevo_id, nota, ocurrido_en) "
+            "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? "
+            "FROM ticket WHERE id = ? AND version = ?"
+        )
+        stmt_update = self._db.prepare(sql_update).bind(
+            str(ticket.estado),
+            ticket.responsable_id,
+            formatear_utc(ticket.actualizado_en),
+            ticket.version,
+            ticket.id,
+            version_esperada,
+        )
+        stmt_evento = self._db.prepare(sql_evento).bind(
+            ticket.id,
+            evento.actor_id,
+            str(evento.accion),
+            str(evento.estado_anterior) if evento.estado_anterior is not None else None,
+            str(evento.estado_nuevo),
+            evento.responsable_anterior_id,
+            evento.responsable_nuevo_id,
+            evento.nota,
+            formatear_utc(evento.ocurrido_en),
+            ticket.id,
+            ticket.version,
+        )
+        resultados = a_python(await self._db.batch([stmt_update, stmt_evento]))
+        if not resultados[0].get("results"):
+            raise ConflictoDeEstadoError("El ticket fue modificado por otra persona.")
+        return ticket

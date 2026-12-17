@@ -4,6 +4,7 @@ import type { Categoria, Ticket, TicketDetalle, TicketNuevo } from './tipos'
 
 export const CLAVE_CATEGORIAS = ['tickets', 'categorias'] as const
 export const CLAVE_COLA = ['tickets', 'cola'] as const
+export const CLAVE_MIS_TICKETS = ['tickets', 'mis-tickets'] as const
 const STALE_CATALOGO_MS = 5 * 60 * 1000
 
 export function useCategorias() {
@@ -18,6 +19,13 @@ export function useColaDeTickets() {
   return useQuery({
     queryKey: CLAVE_COLA,
     queryFn: ({ signal }) => llamarApi<Ticket[]>('/api/tickets', { signal }),
+  })
+}
+
+export function useMisTickets() {
+  return useQuery({
+    queryKey: CLAVE_MIS_TICKETS,
+    queryFn: ({ signal }) => llamarApi<Ticket[]>('/api/mis-tickets', { signal }),
   })
 }
 
@@ -37,7 +45,25 @@ export function useCrearTicket() {
         body: datos,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: CLAVE_COLA })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: CLAVE_COLA }),
+        queryClient.invalidateQueries({ queryKey: CLAVE_MIS_TICKETS }),
+      ])
+    },
+  })
+}
+
+export function useTomarTicket() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (ticketId: number) =>
+      llamarApi<Ticket>(`/api/tickets/${ticketId}/tomar`, { method: 'POST' }),
+    onSuccess: async (ticket) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: CLAVE_COLA }),
+        queryClient.invalidateQueries({ queryKey: CLAVE_MIS_TICKETS }),
+        queryClient.invalidateQueries({ queryKey: ['tickets', 'detalle', ticket.id] }),
+      ])
     },
   })
 }
